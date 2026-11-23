@@ -72,8 +72,8 @@ Las dependencias de video son opcionales y se instalan dentro del entorno de VCF
 
 ```bash
 source .venv/bin/activate
-pip install '.[video]'          # Archivos locales
-pip install '.[video-online]'   # Archivos locales y URLs públicas
+pip install -e '.[video]'          # Archivos locales
+pip install -e '.[video-online]'   # Archivos locales y URLs públicas
 ```
 
 En `config.json`, define `note_path` a una nota Markdown y las rutas de los modelos de voz en `speech_models`. No compartas ese archivo: puede contener rutas personales y está excluido de Git. En Preferencias eliges idioma, frase de activación, y proveedor local de texto. La escucha permanece apagada al cerrar VCFR.
