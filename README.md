@@ -41,7 +41,7 @@ Además de facilitar la lectura, VCFR puede servir como herramienta de **gestió
 | Readest en Linux | MPRIS y aplicación compañera | Detecta controles y metadatos que exponga la versión instalada. Respaldo de teclado específico para la ventana de Readest, con confirmación de estado. No es un complemento interno de Readest. |
 | Calibre | Complemento de acción de biblioteca | El ZIP abre el EPUB seleccionado en VCFR. No controla directamente la ventana independiente del visor de Calibre. Si el visor publica MPRIS, puede seleccionarse en VCFR. |
 | Otros lectores de escritorio | MPRIS | Pueden funcionar si exponen estado, metadatos y acciones MPRIS compatibles; la lista se detecta al pulsar «Detectar lector». |
-| ReadEra y lectores Android | Sin conector directo en esta versión | ReadEra es una aplicación Android; este proyecto aún no trae puente móvil. No requiere ni instala un componente Android. |
+| ReadEra y otros lectores Android | [Compañero Android](android/README.md) | Comparte el texto seleccionado y elige una nota Markdown mediante el selector del sistema. |
 
 La documentación de Readest publica TTS y un complemento de Calibre para administrar libros, pero no una API general de extensiones de terceros para controlar su lector desde dentro. Calibre, en cambio, documenta los complementos de acciones de interfaz. VCFR usa esa vía para abrir su ventana compañera, no para modificar el visor. Véanse [Readest TTS](https://www.readest.com/docs/listen), [Readest releases](https://github.com/readest/readest/releases), [API de complementos de Calibre](https://manual.calibre-ebook.com/plugins.html) y [guía para crear complementos de Calibre](https://manual.calibre-ebook.com/creating_plugins.html).
 

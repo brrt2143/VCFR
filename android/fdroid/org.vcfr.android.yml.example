@@ -1,0 +1,19 @@
+Categories:
+  - Reading
+License: MIT
+AuthorName: VCFR contributors
+SourceCode: https://github.com/brrt2143/VCFR
+IssueTracker: https://github.com/brrt2143/VCFR/issues
+RepoType: git
+Repo: https://github.com/brrt2143/VCFR.git
+Builds:
+  - versionName: 0.1.0
+    versionCode: 1
+    # Replace with the complete SHA of the release tag after publishing it.
+    commit: REPLACE_WITH_RELEASE_COMMIT_SHA
+    subdir: android
+    gradle: yes
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 0.1.0
+CurrentVersionCode: 1
