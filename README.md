@@ -158,6 +158,7 @@ Los créditos no implican que los proyectos mencionados patrocinen o respalden V
 ## Desarrollo
 
 ```bash
+python3 -m unittest vcfr.test_app vcfr.test_video_notes
 python3 -m compileall -q vcfr vcfr_calibre
 python build_calibre_plugin.py
 ```
