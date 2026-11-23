@@ -36,6 +36,7 @@ COMMANDS = {
         "save_previous_video_segment": ("guarda el fragmento anterior", "guarda el momento anterior"),
         "next_video_segment": ("siguiente fragmento", "fragmento siguiente"),
         "previous_video_segment": ("fragmento anterior", "anterior fragmento"),
+        "play_video_segment": ("reproduce este fragmento",),
         "show_video_segment": ("muestra la transcripción", "muestra este fragmento"),
     },
     "en": {
@@ -69,6 +70,7 @@ COMMANDS = {
         "save_previous_video_segment": ("save previous segment", "save previous moment"),
         "next_video_segment": ("next segment",),
         "previous_video_segment": ("previous segment",),
+        "play_video_segment": ("play this segment",),
         "show_video_segment": ("show transcript", "show this segment"),
     },
     "fr": {
@@ -102,6 +104,7 @@ COMMANDS = {
         "save_previous_video_segment": ("enregistre le passage précédent",),
         "next_video_segment": ("passage suivant",),
         "previous_video_segment": ("passage précédent",),
+        "play_video_segment": ("écoute ce passage",),
         "show_video_segment": ("montre la transcription", "montre ce passage"),
     },
     "pt": {
@@ -135,6 +138,7 @@ COMMANDS = {
         "save_previous_video_segment": ("salve o trecho anterior",),
         "next_video_segment": ("próximo trecho",),
         "previous_video_segment": ("trecho anterior",),
+        "play_video_segment": ("reproduza este trecho",),
         "show_video_segment": ("mostre a transcrição", "mostre este trecho"),
     },
 }

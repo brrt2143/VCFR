@@ -172,3 +172,5 @@ El software VCFR se publica bajo [MIT](LICENSE). La obra de demostración conser
 Para usar Whisper sin red, abre **Transcribir video → Carpeta local…** y selecciona la carpeta del modelo CTranslate2 que contiene model.bin. VCFR recuerda esa carpeta para la próxima sesión.
 
 El historial del panel guarda cada transcripción completa y su posición en el directorio de datos privado del usuario. Pulsa **Historial… → Reabrir** para volver al último fragmento seleccionado.
+
+Con el archivo original disponible, **Escuchar** o «reproduce este fragmento» reproduce solo el intervalo seleccionado mediante ffplay (FFmpeg).

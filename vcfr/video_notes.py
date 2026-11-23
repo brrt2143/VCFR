@@ -8,6 +8,7 @@ import hashlib
 import html
 import pathlib
 import re
+import subprocess
 import tempfile
 import threading
 from dataclasses import dataclass
@@ -241,6 +242,7 @@ class TranscriptWorkspace:
     def __init__(self, transcriber=transcribe_media, history=None):
         self.history = history
         self.session_id = None
+        self._player = None
         self._transcriber = transcriber
         self._lock = threading.RLock()
         self._source = ""
@@ -342,6 +344,33 @@ class TranscriptWorkspace:
                 raise VideoNotesError("Primero transcribe un video.")
             target = min(max(0, self._index + delta), len(self._result.segments) - 1)
         return self.select(target)
+
+    def stop_playback(self):
+        with self._lock:
+            if self._player is not None and self._player.poll() is None:
+                self._player.terminate()
+                self._player.wait()
+            self._player = None
+
+    def play_current(self):
+        with self._lock:
+            segment = self.current()
+            if segment is None:
+                raise VideoNotesError("Selecciona primero un fragmento.")
+            source = self._result.source
+            if urlparse(source).scheme or not pathlib.Path(source).is_file():
+                raise VideoNotesError("Para escuchar el fragmento se necesita el archivo local original.")
+            duration = segment.end - segment.start
+            if duration <= 0:
+                raise VideoNotesError("El fragmento no tiene duración.")
+            self.stop_playback()
+            try:
+                self._player = subprocess.Popen(
+                    ["ffplay", "-nodisp", "-autoexit", "-loglevel", "error",
+                     "-ss", str(segment.start), "-t", str(duration), "-i", source],
+                    stdin=subprocess.DEVNULL)
+            except FileNotFoundError as exc:
+                raise VideoNotesError("Instala FFmpeg con ffplay para escuchar fragmentos.") from exc
 
     def current(self):
         with self._lock:
