@@ -57,7 +57,7 @@ La documentación de Readest publica TTS y un complemento de Calibre para admini
 ## Instalación desde el código
 
 ```bash
-git clone <URL-del-repositorio-VCFR>
+git clone https://github.com/brrt2143/VCFR.git
 cd VCFR
 ./setup.sh
 ```
@@ -149,7 +149,7 @@ El video de demostración (`demo/VCFR-Demo.mp4`) usa escenas gráficas originale
 - [Readest](https://github.com/readest/readest) y su soporte TTS son el lector de referencia. VCFR se comunica con los controles públicos del escritorio/MPRIS; no contiene código de Readest.
 - El conector de [Calibre](https://github.com/kovidgoyal/calibre) utiliza sus APIs documentadas; no copia código del proyecto.
 - [LM Studio](https://github.com/lmstudio-ai) y [Ollama](https://github.com/ollama/ollama) son servidores locales opcionales compatibles con el formato de API utilizado; VCFR no incluye ni redistribuye sus binarios o modelos.
-- [Project Gutenberg](https://github.com/gutenberg) aporta el texto de dominio público usado en la demo reproducible; el EPUB conserva sus avisos y condiciones propios.
+- [Project Gutenberg](https://www.gutenberg.org/ebooks/2000) aporta el texto de dominio público usado en la demo reproducible; el EPUB conserva sus avisos y condiciones propios.
 
 - [faster-whisper](https://github.com/SYSTRAN/faster-whisper) es el motor opcional de transcripción local y [yt-dlp](https://github.com/yt-dlp/yt-dlp) es el descargador opcional para URLs. Se instalan como dependencias; VCFR no copia ni redistribuye su código fuente.
 
@@ -168,3 +168,5 @@ Las pruebas automatizadas están en `vcfr/test_app.py` y `vcfr/test_video_notes.
 ## Licencia
 
 El software VCFR se publica bajo [MIT](LICENSE). La obra de demostración conserva por separado los avisos y condiciones de Project Gutenberg.
+
+Para usar Whisper sin red, abre **Transcribir video → Carpeta local…** y selecciona la carpeta del modelo CTranslate2 que contiene model.bin. VCFR recuerda esa carpeta para la próxima sesión.

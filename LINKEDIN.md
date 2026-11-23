@@ -6,6 +6,6 @@ La demostración incluye una bóveda de Obsidian con *Don Quijote* de Project Gu
 
 El código de VCFR se publica bajo MIT. El EPUB de demostración conserva aparte sus avisos y condiciones de Project Gutenberg.
 
-Repositorio: [añadir enlace cuando se cree el repositorio público]
+Repositorio: https://github.com/brrt2143/VCFR
 
 #Accesibilidad #Lectura #OpenSource #Python #Obsidian #IA
