@@ -174,3 +174,5 @@ Para usar Whisper sin red, abre **Transcribir video → Carpeta local…** y sel
 El historial del panel guarda cada transcripción completa y su posición en el directorio de datos privado del usuario. Pulsa **Historial… → Reabrir** para volver al último fragmento seleccionado.
 
 Con el archivo original disponible, **Escuchar** o «reproduce este fragmento» reproduce solo el intervalo seleccionado mediante ffplay (FFmpeg).
+
+Para crear una tarjeta de Anki, usa **Crear tarjeta del párrafo actual** en el lector o **Crear tarjeta** en la transcripción. Revisa la respuesta, escribe la pregunta y exporta el TSV. En Anki, importa con el tipo Básico, asignando la primera columna al anverso y la segunda al reverso. El reverso incluye la fuente.

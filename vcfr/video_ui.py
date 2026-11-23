@@ -59,6 +59,7 @@ class VideoNotesWindow:
         self.listing.bind("<<TreeviewSelect>>", self.on_select)
         nav = ttk.Frame(frame)
         nav.pack(fill="x", pady=4)
+        ttk.Button(nav, text="Crear tarjeta", command=self.video_card).pack(side="left")
         ttk.Button(nav, text="Escuchar", command=self.listen).pack(side="left")
         ttk.Button(nav, text="Historial…", command=self.history_dialog).pack(side="left", padx=4)
         ttk.Button(nav, text="← Anterior", command=lambda: self.move(-1)).pack(side="left")
@@ -174,6 +175,17 @@ class VideoNotesWindow:
             self.listing.selection_set(str(index))
             self.listing.see(str(index))
             self.status.set(f"Seleccionado {format_timestamp(segment.start)} · {segment.text}")
+
+    def video_card(self):
+        from .card_ui import review_card
+        from .video_notes import safe_source_label, youtube_timestamp_url
+        result, index, _, _ = self.workspace.snapshot()
+        if not result:
+            self.status.set("Selecciona un fragmento transcrito.")
+            return
+        part = result.segments[index]
+        reference = youtube_timestamp_url(result.source, part.start) or safe_source_label(result.source)
+        review_card(self.top, part.text, f"{result.title} · {format_timestamp(part.start)} · {reference}")
 
     def listen(self):
         try:
