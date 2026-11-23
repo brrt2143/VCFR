@@ -233,7 +233,9 @@ class App:
         self.assistant_provider = ASSISTANT_PROVIDER
         self.voz = False
         self.whisper_folder = CONFIG.get("whisper_folder", "")
-        self.video_workspace = TranscriptWorkspace()
+        from .transcript_history import TranscriptHistory
+        data_home = pathlib.Path(os.environ.get("XDG_DATA_HOME") or pathlib.Path.home() / ".local/share")
+        self.video_workspace = TranscriptWorkspace(history=TranscriptHistory(data_home / "vcfr/transcripts.sqlite"))
         self.video_window = None
         self.root.configure(bg="#0b1220")
         style = ttk.Style()

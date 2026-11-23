@@ -238,7 +238,9 @@ def append_segment_note(
 class TranscriptWorkspace:
     """Thread-safe selected-segment state shared by the window and voice commands."""
 
-    def __init__(self, transcriber=transcribe_media):
+    def __init__(self, transcriber=transcribe_media, history=None):
+        self.history = history
+        self.session_id = None
         self._transcriber = transcriber
         self._lock = threading.RLock()
         self._source = ""
@@ -294,6 +296,7 @@ class TranscriptWorkspace:
             result = self._transcriber(source, model_size, language)
             with self._lock:
                 self._result = result
+                self.session_id = self.history.save(result) if self.history else None
                 self._index = 0
                 self._busy = False
             self._emit("complete", result)
@@ -316,9 +319,22 @@ class TranscriptWorkspace:
             if self._result is None or not 0 <= index < len(self._result.segments):
                 raise VideoNotesError("Elige primero un fragmento transcrito.")
             if index != self._index:
+                if self.history and self.session_id is not None:
+                    self.history.position(self.session_id, index)
                 self._previous_index = self._index
             self._index = index
             return self._result.segments[index]
+
+    def reopen(self, session_id):
+        with self._lock:
+            if self._busy:
+                raise VideoNotesError("Espera a que termine la transcripción.")
+            result, index = self.history.open(session_id)
+            self._result, self._index = result, index
+            self.session_id, self._previous_index = session_id, None
+            self._source = result.source
+        self._emit("complete", result)
+        return result
 
     def move(self, delta: int):
         with self._lock:
