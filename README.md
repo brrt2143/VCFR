@@ -182,3 +182,5 @@ En la ventana de video, el menú **Transcripción → Exportar subtítulos SRT�
 **Buscar texto…** y **Buscar siguiente** recorren la transcripción desde el fragmento seleccionado y vuelven al inicio al alcanzar el final. La búsqueda admite palabras sin acentos.
 
 **Ir al tiempo…** selecciona el fragmento que contiene el instante indicado en segundos, MM:SS o HH:MM:SS. Después del primer separador, cada campo lleva dos dígitos (por ejemplo, `1:03` o `0:01:03`). Un silencio entre fragmentos lleva al siguiente. Un tiempo anterior al primer fragmento o igual o posterior al final del último muestra un aviso.
+
+**Marcar o desmarcar fragmento** guarda un marcador en el historial local. **Ir al siguiente marcador** recorre los fragmentos marcados de esa transcripción, incluso después de volver a abrirla.
