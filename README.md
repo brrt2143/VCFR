@@ -176,3 +176,5 @@ El historial del panel guarda cada transcripción completa y su posición en el 
 Con el archivo original disponible, **Escuchar** o «reproduce este fragmento» reproduce solo el intervalo seleccionado mediante ffplay (FFmpeg).
 
 Para crear una tarjeta de Anki, usa **Crear tarjeta del párrafo actual** en el lector o **Crear tarjeta** en la transcripción. Revisa la respuesta, escribe la pregunta y exporta el TSV. En Anki, importa con el tipo Básico, asignando la primera columna al anverso y la segunda al reverso. El reverso incluye la fuente.
+
+En la ventana de video, el menú **Transcripción → Exportar subtítulos SRT…** guarda los fragmentos con marcas de tiempo y texto UTF-8.
