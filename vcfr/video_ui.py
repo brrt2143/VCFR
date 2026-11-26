@@ -5,7 +5,7 @@ from __future__ import annotations
 import pathlib
 import queue
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, messagebox, simpledialog, ttk
 
 from .video_notes import LANGUAGES, MODEL_SIZES, TranscriptWorkspace, VideoNotesError, format_timestamp
 
@@ -53,6 +53,9 @@ class VideoNotesWindow:
         menu_bar = tk.Menu(self.top)
         self.transcript_menu = tk.Menu(menu_bar, tearoff=False)
         self.transcript_menu.add_command(label="Exportar subtítulos SRT…", command=self.export_subtitles)
+        self.last_query = ""
+        self.transcript_menu.add_command(label="Buscar texto…", command=self.search_text)
+        self.transcript_menu.add_command(label="Buscar siguiente", command=self.find_next)
         menu_bar.add_cascade(label="Transcripción", menu=self.transcript_menu)
         self.top.configure(menu=menu_bar)
 
@@ -192,6 +195,29 @@ class VideoNotesWindow:
         part = result.segments[index]
         reference = youtube_timestamp_url(result.source, part.start) or safe_source_label(result.source)
         review_card(self.top, part.text, f"{result.title} · {format_timestamp(part.start)} · {reference}")
+
+    def search_text(self):
+        query = simpledialog.askstring("Buscar texto", "Texto del fragmento:",
+                                       initialvalue=self.last_query, parent=self.top)
+        if query and query.strip():
+            self.last_query = query.strip()
+            self.find_next()
+
+    def find_next(self):
+        from .segment_search import find_next
+
+        if not self.last_query:
+            self.search_text()
+            return
+        result, current, _, _ = self.workspace.snapshot()
+        if not result:
+            self.status.set("Primero abre una transcripción.")
+            return
+        index = find_next(result.segments, current, self.last_query)
+        if index is None:
+            self.status.set(f"Sin coincidencias para «{self.last_query}».")
+            return
+        self.select_segment(self.workspace.select(index))
 
     def export_subtitles(self):
         from .subtitles import render_srt
