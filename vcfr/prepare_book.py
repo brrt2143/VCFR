@@ -103,6 +103,7 @@ def main():
             if args.spine_index is None or not 1 <= args.spine_index <= len(paths):
                 parser.error("Elige --all o --spine-index después de consultar --list.")
             data = extract(archive, paths[args.spine_index - 1])
+    data["book_title"] = args.epub.stem
     args.output.parent.mkdir(parents=True, exist_ok=True)
     # Never overwrite an existing index without an explicit new destination.
     with args.output.open("x", encoding="utf-8") as target:

@@ -16,6 +16,10 @@ Asistente local de lectura por voz y captura de notas para lectores de libros el
 
 ## Novedades por entrega
 
+### 2026-12-28 · Exportar tarjetas a Anki
+
+Para crear una tarjeta de Anki, usa **Crear tarjeta del párrafo actual** en el lector o **Crear tarjeta** en la transcripción. Revisa la respuesta, escribe la pregunta y exporta el TSV. En Anki, importa con el tipo Básico, asignando la primera columna al anverso y la segunda al reverso. El reverso incluye la fuente.
+
 ### 2026-12-21 · Escuchar el fragmento seleccionado
 
 Con el archivo original disponible, **Escuchar** o «reproduce este fragmento» reproduce solo el intervalo seleccionado mediante ffplay (FFmpeg).
@@ -49,8 +53,7 @@ Además de facilitar la lectura, VCFR puede servir como herramienta de **gestió
 
 ## Roadmap
 
-- **Tarjetas de aprendizaje:** crear tarjetas de pregunta y respuesta desde fragmentos seleccionados, conservar la referencia al libro y exportar a formatos sencillos como CSV/Anki. La persona debe revisar cada tarjeta antes de guardarla.
-- **Transcripción de conferencias:** ya se pueden transcribir archivos locales y enlaces públicos, elegir fragmentos con marcas de tiempo y guardarlos por voz. El siguiente paso es mejorar la navegación por capítulos y preparar tarjetas de lecciones a partir de charlas.
+- **Transcripción de conferencias:** ya se pueden transcribir archivos locales y enlaces públicos, elegir fragmentos con marcas de tiempo y guardarlos por voz. El siguiente paso es mejorar la navegación por capítulos.
 - **Accesibilidad de interfaz:** mejorar navegación por teclado, etiquetas accesibles, contraste y compatibilidad con lectores de pantalla.
 - **Más lectores y exportadores:** añadir conectores solo cuando exista una interfaz fiable y documentada, manteniendo Markdown como formato de salida portable.
 
@@ -178,7 +181,7 @@ Los créditos no implican que los proyectos mencionados patrocinen o respalden V
 ## Desarrollo
 
 ```bash
-python3 -m unittest vcfr.test_app vcfr.test_history vcfr.test_video_notes
+python3 -m unittest vcfr.test_app vcfr.test_cards vcfr.test_history vcfr.test_video_notes
 python3 -m compileall -q vcfr vcfr_calibre
 python build_calibre_plugin.py
 ```

@@ -39,6 +39,7 @@ def configured_path(key, default):
 NOTE = configured_path("note_path", "data/notes.md")
 BOOK_PATH = configured_path("book_path", "examples/book.json")
 BOOK_DATA = json.loads(BOOK_PATH.read_text())
+BOOK_TITLE = BOOK_DATA.get("book_title") or CONFIG.get("book_title") or BOOK_PATH.stem
 PARAS = BOOK_DATA["paragraphs"]
 CHAPTER = CONFIG.get("chapter_title", BOOK_DATA.get("chapter_title", "Capítulo"))
 CHAPTERS = BOOK_DATA.get("chapters", [CHAPTER] * len(PARAS))
@@ -374,6 +375,7 @@ class App:
             helpers, text="Transcribir video", style="Accent.TButton",
             command=self.open_video_notes,
         ).pack(side="left", padx=3)
+        ttk.Button(box, text="Crear tarjeta del párrafo actual", command=self.book_card).pack(anchor="w")
         self.log = scrolledtext.ScrolledText(
             box, height=15, bg="#1f2937", fg="#e5e7eb", wrap="word", font=("Sans", 11)
         )
@@ -540,6 +542,16 @@ class App:
         temporary = CONFIG_FILE.with_suffix(".tmp")
         temporary.write_text(json.dumps(CONFIG, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         temporary.replace(CONFIG_FILE)
+
+    def book_card(self):
+        from .card_ui import review_card
+        with self.snapshot_lock:
+            index = self.current
+        if index is None or not 0 <= index < len(PARAS):
+            self.q.put(("log", "Selecciona un párrafo reconocible en el lector."))
+            return
+        source = f"{BOOK_TITLE} · {CHAPTERS[index]} · párrafo {index + 1}"
+        review_card(self.root, PARAS[index], source)
 
     def open_video_notes(self):
         self.q.put(("open_video_notes", None))
@@ -994,7 +1006,7 @@ def main():
     parser.add_argument("--reader-service", help="Elegir un servicio MPRIS local")
     parser.add_argument("--note", type=pathlib.Path, help="Nota Markdown para guardar capturas")
     args = parser.parse_args()
-    global NOTE, BOOK_PATH, BOOK_DATA, PARAS, CHAPTER, CHAPTERS, SERVICE
+    global NOTE, BOOK_PATH, BOOK_DATA, BOOK_TITLE, PARAS, CHAPTER, CHAPTERS, SERVICE
     if args.note:
         NOTE = args.note.expanduser().resolve()
     if args.reader_service:
@@ -1012,6 +1024,7 @@ def main():
             temporary = cache_path.with_suffix(".tmp")
             temporary.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
             temporary.replace(cache_path)
+        BOOK_TITLE = book.stem
         BOOK_PATH = cache_path
         BOOK_DATA = json.loads(cache_path.read_text(encoding="utf-8"))
         PARAS = BOOK_DATA["paragraphs"]
