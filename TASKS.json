@@ -15,7 +15,7 @@
     "id": "suite",
     "criterio": "Pruebas Python y pruebas Java del compañero",
     "estado": "verificada",
-    "evidencia": "71 pruebas Python, pruebas Java del analizador y del escritor, ocho órdenes reconocidas y un control negativo con voz sintetizada y el modelo español real."
+    "evidencia": "71 pruebas Python aprobadas en la repetición, seis programas Java y 12 casos acústicos con el modelo español real y voz sintetizada."
   },
   {
     "id": "calibre",
@@ -39,13 +39,13 @@
     "id": "apk",
     "criterio": "Compilar APK debug de esta rama",
     "estado": "verificada",
-    "evidencia": "0.1.1 (código 2), firma v2 con el mismo certificado que 0.1.0. Modelo español incluido y contrastado con su ZIP. SHA-256 b125b5aeb6e87bae57966afe5c6f60b9cd4ca83c3fa9bc9c3ee6c98b06017d17."
+    "evidencia": "Android 0.2.0 (código 3), modelo español incluido. V2 con el certificado de 0.1.1 y alineación verificada. SHA-256 a1a055a0cbb7c5377f1a93bcbcc5a3859c0d7abb2dc2ce04d7422aced549f847."
   },
   {
     "id": "telefono",
     "criterio": "Captura y comandos en teléfono Android",
     "estado": "parcial",
-    "evidencia": "El usuario confirma los controles táctiles en el Redmi. La versión inicial no reconoció ninguna orden hablada. Pendientes voz, texto compartido y guardado en el teléfono con el APK corregido."
+    "evidencia": "El usuario confirmó que el reconocimiento ya funciona en la versión 0.1.1. Falta validar subrayado, exportación SAF y la explicación de la frase en el Redmi con 0.2.0."
   },
   {
     "id": "openrouter",
@@ -58,5 +58,11 @@
     "criterio": "Petición a través del servidor API real de Hermes",
     "estado": "bloqueada",
     "evidencia": "El gateway oficial no pudo abrir el socket Unix de control (EPERM). No llegó a recibir el párrafo."
+  },
+  {
+    "id": "subrayado-explicacion-android",
+    "criterio": "Guardar una selección en el EPUB y Markdown y explicar la frase con consentimiento",
+    "estado": "implementada, pendiente de validación física",
+    "evidencia": "Reapertura comprobada con la demo y Don Quijote, reintento Markdown idempotente, prueba HTTP de bucle local y APK 0.2.0."
   }
 ]

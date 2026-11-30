@@ -42,7 +42,7 @@ En **Voces y notas…** elige el proveedor, el identificador del modelo, el idio
 
 El formulario guarda el **nombre** de la variable de entorno de la clave. Para un destino externo, Hermes, una pasarela compatible o un modelo de nube de Ollama reconocido, cada solicitud muestra el párrafo, el modelo y el destino antes del envío. **Cancelar** descarta esa solicitud. Si tu servidor local reenvía consultas o desconoces dónde se ejecuta el modelo, selecciona **compatible** para confirmar cada envío. Cancelar una solicitud ya enviada cierra la conexión y descarta la respuesta. El proveedor puede haber recibido el texto.
 
-La [demostración reproducible](demo/lectura-contextual.md) incluye un EPUB original, un servidor de prueba local e instrucciones para ensayar con un modelo real. Desde Android 10, el compañero permite dictar notas y dar órdenes en español con un modelo incluido en el APK. Di «ayuda» para comprobar el micrófono antes de probar «pausa» con un reproductor. Consulta la [prueba en teléfono](android/README.md#comprobar-la-voz-en-un-teléfono).
+La [demostración reproducible](demo/lectura-contextual.md) incluye un EPUB original, un servidor de prueba local e instrucciones para ensayar con un modelo real. En Android puedes abrir un EPUB sin DRM en VCFR, seleccionar una frase y decir **«Subraya esta frase»**. La marca se conserva en la copia del libro y la cita se añade automáticamente a tu nota Markdown. **«Explícame esto»** permite revisar y enviar esa frase a tu proveedor de IA. Las órdenes de voz en español funcionan sin conexión desde Android 10. [Guía de Android](android/README.md#subrayar-y-explicar-una-frase)
 
 ## Novedades por entrega
 

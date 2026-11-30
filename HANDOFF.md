@@ -10,8 +10,6 @@ Con el entorno Android disponible, usa la versión de Gradle y del JDK que figur
 
 El encargo original mantiene la campaña, las ramas programadas y GitHub fuera del alcance de estas comprobaciones.
 
-El Redmi ya abrió la versión inicial. El usuario confirmó los controles táctiles y observó que ninguna orden de voz funcionaba. La corrección Android 0.1.1 incorpora Vosk y el modelo español en el APK. Desde esta copia instala la actualización sobre la anterior con `adb -s 0273ab860404 install -r .cache/validacion-android/VCFR-0.1.1-debug.apk`. Si Android indica una incompatibilidad de firma, conserva la instalación y sus datos mientras se comprueba el certificado.
+La voz en español de 0.1.1 funcionó en el Redmi según el usuario. El siguiente ensayo usa el APK de la rama con el mismo certificado. Instala la actualización desde la raíz de esta copia con `adb -s 0273ab860404 install -r .cache/validacion-android/VCFR-0.2.0-debug.apk`. Si Android notifica conflicto de firma, conserva la instalación y sus datos mientras se revisa.
 
-En el Redmi selecciona **Español (incluido en VCFR)**, activa el micrófono, espera **Escuchando en español** y di **«ayuda»**. La aparición de la lista de órdenes comprueba la escucha sin depender del acceso a sesiones multimedia. Continúa con el [recorrido de voz, dictado y captura](android/README.md#comprobar-la-voz-en-un-teléfono). Anota por separado el resultado físico y el mensaje exacto de cualquier fallo.
-
-La guía Android también identifica qué partes puede reutilizar MarginOCR. La prueba acústica opcional está en `android/tools/test-spanish-speech.py`.
+Sigue el [recorrido de subrayado y explicación](demo/lectura-contextual.md). Selecciona una frase, subráyala, verifica la nota Markdown y abre el EPUB anotado exportado en tu lector. La explicación se solicita al confirmar la frase y el destino. El recorrido incluye un servidor local de demostración. Quedan pendientes la prueba en el teléfono con su proveedor de documentos y la explicación con una cuenta real. La [guía Android](android/README.md) conserva las indicaciones para reutilizar el reconocimiento en MarginOCR.

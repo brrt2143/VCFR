@@ -63,3 +63,11 @@ La actualización incorpora el modelo español Vosk, selecciona un vocabulario d
 Se verificaron 71 pruebas Python y las pruebas Java. Con el modelo real y voz sintetizada, el analizador identificó ocho órdenes y rechazó una frase ajena. Gradle compiló el APK 0.1.1. El manifiesto pide micrófono, el modelo empaquetado coincide con el ZIP original y el certificado coincide con el de la versión anterior. El APK y su SHA-256 figuran en HANDOFF.md y TASKS.json, respectivamente.
 
 ADB no enumeró dispositivos en esta sesión. Sigue pendiente instalar la actualización en el Redmi y pronunciar «ayuda» ante su micrófono.
+
+### Android 0.2.0 · Subrayado y explicación de frases
+
+El usuario confirmó que 0.1.1 responde en el Redmi. La versión 0.2.0 añade selección por posición en el EPUB, subrayado persistente en la copia de lectura, exportación automática con recuperación de escrituras parciales al Markdown y explicación voluntaria de la frase seleccionada. Cada consulta muestra el texto, el destino, el modelo y el idioma antes del envío. El original se conserva; la copia EPUB con marcas se puede abrir en otros lectores.
+
+Las seis suites Java pasaron. La prueba integrada reabrió el EPUB anotado de la demo y comprobó que el reintento de Markdown conserva una sola cita. Se comprobó también la reapertura de «En un lugar…» en la copia de Don Quijote del repositorio. El cliente HTTP se probó contra un servidor local. Vosk interpretó 11 órdenes sintetizadas y el analizador rechazó un control. Las 71 pruebas Python pasaron al repetir la suite; en la primera ejecución la posición de pausa de mpv varió 1,2 ms con audio nulo.
+
+Gradle compiló `org.vcfr.android` con código 3. APK de depuración en `.cache/validacion-android/VCFR-0.2.0-debug.apk`, SHA-256 `a1a055a0cbb7c5377f1a93bcbcc5a3859c0d7abb2dc2ce04d7422aced549f847`, misma firma que 0.1.1. ADB no enumeró dispositivos en esta sesión. Pendientes el recorrido en pantalla, la escritura por SAF en la bóveda real y la explicación con el proveedor elegido por el usuario.

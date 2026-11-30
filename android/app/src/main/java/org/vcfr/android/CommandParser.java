@@ -74,26 +74,34 @@ public final class CommandParser {
     }
 
     private static final String[][] ES = {
-        {"desktop_reader", "lee notas", "leer notas", "omitir notas", "leer notas al final del párrafo", "cambiar voz de notas", "explícame esto", "explica el último párrafo"},
+        {"desktop_reader", "lee notas", "leer notas", "omitir notas", "leer notas al final del párrafo", "cambiar voz de notas", "explica el último párrafo"},
+        {"highlight_sentence", "subraya esta frase", "subrayar esta frase", "subraya", "subrayar", "marca esta frase"},
+        {"explain_sentence", "explica esta frase", "explícame esta frase", "explícame esto"},
         {"pause", "pausa", "detente", "para"}, {"play", "continúa", "reanuda", "sigue leyendo"},
         {"next", "siguiente frase", "siguiente"}, {"previous", "frase anterior", "anterior"},
         {"save", "guarda nota", "guarda este texto", "guardar nota"},
         {"dictate", "dicta una nota", "nueva nota dictada"}, {"help", "ayuda", "lista de comandos"}
     };
     private static final String[][] EN = {
-        {"desktop_reader", "read footnotes", "skip footnotes", "read footnotes at paragraph end", "change footnote voice", "explain this", "explain the last paragraph"},
+        {"desktop_reader", "read footnotes", "skip footnotes", "read footnotes at paragraph end", "change footnote voice", "explain the last paragraph"},
+        {"highlight_sentence", "highlight this sentence", "highlight this"},
+        {"explain_sentence", "explain this sentence", "explain this"},
         {"pause", "pause", "stop reading"}, {"play", "continue", "resume", "keep reading"},
         {"next", "next sentence", "next"}, {"previous", "previous sentence", "previous"},
         {"save", "save note", "save this text"}, {"dictate", "dictate a note", "new dictated note"}, {"help", "help", "list commands"}
     };
     private static final String[][] FR = {
-        {"desktop_reader", "lire les notes de bas de page", "ignorer les notes", "changer la voix des notes", "explique ceci", "explique le dernier paragraphe"},
+        {"desktop_reader", "lire les notes de bas de page", "ignorer les notes", "changer la voix des notes", "explique le dernier paragraphe"},
+        {"highlight_sentence", "surligne cette phrase", "souligne cette phrase"},
+        {"explain_sentence", "explique cette phrase", "explique ceci"},
         {"pause", "pause", "arrête la lecture"}, {"play", "continue", "reprends la lecture"},
         {"next", "phrase suivante", "suivant"}, {"previous", "phrase précédente", "précédent"},
         {"save", "enregistre la note", "enregistre ce texte"}, {"dictate", "dicte une note", "nouvelle note dictée"}, {"help", "aide", "liste des commandes"}
     };
     private static final String[][] PT = {
-        {"desktop_reader", "ler notas de rodapé", "omitir notas", "mudar a voz das notas", "explique isto", "explique o último parágrafo"},
+        {"desktop_reader", "ler notas de rodapé", "omitir notas", "mudar a voz das notas", "explique o último parágrafo"},
+        {"highlight_sentence", "sublinhe esta frase", "destaque esta frase"},
+        {"explain_sentence", "explique esta frase", "explique isto"},
         {"pause", "pausa", "pare a leitura"}, {"play", "continue", "retome a leitura"},
         {"next", "próxima frase", "próximo"}, {"previous", "frase anterior", "anterior"},
         {"save", "salve a nota", "salve este texto"}, {"dictate", "ditar uma nota", "nova nota ditada"}, {"help", "ajuda", "lista de comandos"}

@@ -49,3 +49,26 @@ Se necesitan VCFR instalado, eSpeak NG, mpv, una sesión gráfica y salida de au
 En **Voces y notas…**, elige LM Studio u Ollama con un modelo ya descargado, introduce la URL de su servidor local y el nombre real del modelo. Selecciona el idioma y la profundidad, reinicia la lectura y repite el paso 5. La respuesta variará con el texto y el modelo. Comprueba que explica el canto del mirlo y respeta el idioma solicitado. Mientras se genera o se lee, prueba **Cancelar explicación** y después **Continuar**.
 
 Para ensayar la confirmación de envío, selecciona `compatible` con la misma URL de bucle local del servidor de prueba y el modelo `demo-contextual`. Solicita otra explicación, coteja el destino y el párrafo en pantalla y pulsa **Cancelar**. El libro debe permanecer en pausa. La prueba con una cuenta real de un proveedor externo requiere autorización para ese envío.
+
+## Probar el subrayado y la explicación en Android
+
+Usa el EPUB original de esta demo para probar ambas funciones con el mismo texto. Desde la raíz del repositorio en fish, con el teléfono autorizado para ADB, ejecuta
+
+```fish
+set ensayo (mktemp -d)
+python3 demo/make_context_epub.py "$ensayo/cuaderno.epub"
+and adb push "$ensayo/cuaderno.epub" /sdcard/Download/cuaderno-vcfr-demo.epub
+```
+
+1. En VCFR crea una nota Markdown de prueba. Abre el EPUB de Descargas en el lector de VCFR y selecciona **«La observadora anotó la hora y guardó el cuaderno.»** en el primer capítulo.
+2. Activa el micrófono y di **«Subraya esta frase»**. Comprueba que aparezca la marca en el capítulo. Abre el Markdown con tu editor y verifica que contiene esa cita una sola vez. Repite sobre la misma selección y comprueba el recuento de nuevo.
+3. Exporta el EPUB anotado a Descargas con otro nombre. Ábrelo en un segundo lector y busca la frase. Cierra y vuelve a abrir VCFR para comprobar también la persistencia en su copia local.
+4. En el teléfono, selecciona la misma frase y di **«Explícame esto»**. Comprueba el texto de la vista previa y cancela antes de enviar. Repite la orden para probar la respuesta con el proveedor que elijas.
+
+Para comprobar el recorrido de red sin cuenta, inicia este servidor de respuesta fija en el equipo y deja abierta la terminal.
+
+```sh
+python3 demo/context_server.py --port 8765
+```
+
+En otra terminal ejecuta `adb reverse tcp:8765 tcp:8765`. En la consulta del teléfono usa la URL completa `http://127.0.0.1:8765/v1/chat/completions`, el modelo `demo-contextual` y deja la clave en blanco. Autoriza la frase de la demo. Debe aparecer el mensaje fijo «Esta es la respuesta fija de prueba». Para probar la calidad de una explicación, repite con un modelo real. Al terminar, cierra el servidor con Ctrl+C y ejecuta `adb reverse --remove tcp:8765`.

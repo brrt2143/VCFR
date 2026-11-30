@@ -10,7 +10,7 @@ public final class CommandParserTest {
         check("unknown".equals(CommandParser.parse("borra todos mis archivos", "es")), "closed command catalog");
         check("hello world".equals(CommandParser.normalize("  Héllo,   World!  ")), "normalization");
         String[][] desktopPhrases = {
-            {"es", "Leer notas", "Omitir notas", "Cambiar voz de notas", "Explícame esto",
+            {"es", "Leer notas", "Omitir notas", "Cambiar voz de notas",
                     "Explica el último párrafo", "Leer notas al final del párrafo"},
             {"en-US", "explain the last paragraph", "read footnotes"},
             {"fr", "explique le dernier paragraphe", "lire les notes de bas de page"},
@@ -20,6 +20,17 @@ public final class CommandParserTest {
             for (int i = 1; i < cases.length; i++) {
                 check("desktop_reader".equals(CommandParser.parse(cases[i], cases[0])), cases[i]);
             }
+        }
+        String[][] selectionPhrases = {
+            {"es-MX", "¡Subraya esta frase!", "Explica esta frase", "Explícame esto"},
+            {"en-US", "highlight this sentence", "explain this sentence", "explain this"},
+            {"fr", "surligne cette phrase", "explique cette phrase", "explique ceci"},
+            {"pt-BR", "sublinhe esta frase", "explique esta frase", "explique isto"}
+        };
+        for (String[] cases : selectionPhrases) {
+            check("highlight_sentence".equals(CommandParser.parse(cases[1], cases[0])), cases[1]);
+            check("explain_sentence".equals(CommandParser.parse(cases[2], cases[0])), cases[2]);
+            check("explain_sentence".equals(CommandParser.parse(cases[3], cases[0])), cases[3]);
         }
         check("unknown".equals(CommandParser.parse("Dijo explícame esto ayer", "es")), "Exact match only");
         String grammar = CommandParser.spanishGrammar();
@@ -32,7 +43,7 @@ public final class CommandParserTest {
                     "grammar phrase is actionable: " + phrase);
         }
         for (String phrase : new String[]{"pausa", "sigue leyendo", "siguiente", "frase anterior",
-                "guardar nota", "dicta una nota", "ayuda", "explícame esto", "leer notas al final del párrafo"}) {
+                "guardar nota", "dicta una nota", "ayuda", "subraya esta frase", "explica esta frase", "explícame esto", "leer notas al final del párrafo"}) {
             check(grammarPhrases.contains(phrase), "grammar covers " + phrase);
         }
         java.util.List<String> alternatives = java.util.Arrays.asList("la pausa", "pausa", "ayuda");

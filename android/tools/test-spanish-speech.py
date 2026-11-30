@@ -33,8 +33,9 @@ public class SpeechProbe {
 
 CASES = [
     ("ayuda", "help"), ("siguiente frase", "next"), ("frase anterior", "previous"),
-    ("explícame esto", "desktop_reader"), ("leer notas", "desktop_reader"),
+    ("explícame esto", "explain_sentence"), ("leer notas", "desktop_reader"),
     ("continúa", "play"), ("lista de comandos", "help"), ("pausa", "pause"),
+    ("subraya esta frase", "highlight_sentence"), ("marca esta frase", "highlight_sentence"), ("explica esta frase", "explain_sentence"),
     ("el cielo es azul", "unknown"),
 ]
 

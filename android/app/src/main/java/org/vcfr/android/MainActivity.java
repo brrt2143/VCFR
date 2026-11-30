@@ -85,6 +85,8 @@ public final class MainActivity extends Activity {
     private boolean saveInFlight;
     private String noteName;
     private String sharedSource = "";
+    private BookReader reader;
+    private PhraseExplanation explanation;
     private Uri noteUri;
     private SharedPreferences preferences;
 
@@ -94,6 +96,7 @@ public final class MainActivity extends Activity {
         preferences = getSharedPreferences(PREFS, MODE_PRIVATE);
         String storedUri = preferences.getString(NOTE_URI_KEY, null);
         if (storedUri != null) noteUri = Uri.parse(storedUri);
+        explanation = new PhraseExplanation(this);
         buildScreen();
         if (savedInstanceState != null) {
             sharedSource = savedInstanceState.getString(STATE_SOURCE, "");
@@ -105,6 +108,7 @@ public final class MainActivity extends Activity {
         }
         updateNoteLocation();
         updateSpeechAvailability();
+        reader.retryPending();
     }
 
     private void buildScreen() {
@@ -120,7 +124,15 @@ public final class MainActivity extends Activity {
         TextView logo = label("VCFR", 30, 0xfff2f7fa, true);
         page.addView(logo);
         page.addView(label("Voice Command For Readest · Android", 15, 0xffa9c0ce, false));
-        page.addView(label("Comparte texto desde tu lector, controla una sesión multimedia y guarda notas Markdown.", 15, 0xffe0e8ee, false), gap(12));
+        page.addView(label("Abre un EPUB para subrayar y explicar frases, o comparte una selección desde tu lector.", 15, 0xffe0e8ee, false), gap(12));
+
+        status = label("Listo.", 14, 0xff55d6be, false);
+        reader = new BookReader(this, page, io, new BookReader.Host() {
+            public Uri noteUri() { return MainActivity.this.noteUri; }
+            public void chooseNote() { launchNotePicker(false); }
+            public void explain(String sentence) { explainPhrase(sentence); }
+            public void status(String message) { status.setText(message); }
+        });
 
         section(page, "LECTOR Y MEDIOS");
         Button permission = button("Conectar controles multimedia");
@@ -161,6 +173,10 @@ public final class MainActivity extends Activity {
         save.setOnClickListener(v -> saveNote(noteText.getText().toString()));
         page.addView(save, gap(4));
 
+        Button explainSelection = button("Explicar selección del borrador");
+        explainSelection.setOnClickListener(v -> explainDraftSelection());
+        page.addView(explainSelection, gap(4));
+
         section(page, "NOTA MARKDOWN");
         Button choose = button("Elegir nota Markdown de mi bóveda…");
         choose.setOnClickListener(v -> launchNotePicker(false));
@@ -193,9 +209,9 @@ public final class MainActivity extends Activity {
         listenButton = button("Activar micrófono mientras VCFR está abierto");
         listenButton.setOnClickListener(v -> toggleListening());
         page.addView(listenButton, gap(6));
-        page.addView(label("Di: «pausa», «continúa», «siguiente frase», «frase anterior», «guarda nota» o «dicta una nota» y luego el texto. No hay palabra de activación ni escucha en segundo plano.", 14, 0xffcad8e0, false), gap(4));
+        page.addView(label("Di «ayuda» para consultar las órdenes. Con una frase seleccionada en el EPUB, di «subraya esta frase» o «explica esta frase».", 14, 0xffcad8e0, false), gap(4));
 
-        status = label("Listo. La app no tiene permiso de Internet.", 14, 0xff55d6be, false);
+
         page.addView(status, gap(12));
     }
 
@@ -257,6 +273,7 @@ public final class MainActivity extends Activity {
             status.setText("La otra app no envió texto legible; no se tocó tu borrador.");
             return;
         }
+        reader.selectShared(incoming);
         String current = noteText.getText().toString();
         if (current.trim().equals(incoming)) {
             status.setText("Ese texto ya estaba en el borrador.");
@@ -312,6 +329,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (reader.onActivityResult(requestCode, resultCode, data)) return;
         if (requestCode == REQUEST_NOTIFICATION_ACCESS) return; // onResume refresca las sesiones.
         if (requestCode != REQUEST_NOTE && requestCode != REQUEST_CREATE_NOTE) return;
         if (resultCode != RESULT_OK || data == null || data.getData() == null) {
@@ -339,6 +357,7 @@ public final class MainActivity extends Activity {
         boolean continueSave = saveAfterPick;
         saveAfterPick = false;
         if (continueSave) saveNote(noteText.getText().toString());
+        reader.retryPending();
     }
 
     /** Libera el permiso persistente anterior para no agotar la cuota de URIs de Android. */
@@ -709,6 +728,20 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private void explainDraftSelection() {
+        int start = noteText.getSelectionStart(), end = noteText.getSelectionEnd();
+        if (start < 0 || end < 0 || start == end) {
+            noteText.setError("Selecciona en el borrador la frase que quieres explicar o abre un EPUB.");
+            return;
+        }
+        explainPhrase(noteText.getText().subSequence(Math.min(start, end), Math.max(start, end)).toString());
+    }
+
+    private void explainPhrase(String sentence) {
+        if (listening) stopListening();
+        explanation.explain(sentence);
+    }
+
     private void handleSpeech(String phrase) {
         String language = speechLanguage();
         String command = CommandParser.parse(phrase, language);
@@ -727,13 +760,18 @@ public final class MainActivity extends Activity {
                 dictating = true;
                 status.setText("Di ahora el texto de tu nota; se guardará en cuanto termine la frase.");
                 break;
+            case "highlight_sentence": reader.highlight(); break;
+            case "explain_sentence":
+                if (reader.hasBook()) reader.explain();
+                else explainDraftSelection();
+                break;
             case "desktop_reader":
                 dictating = false;
                 status.setText("Abre el libro en el lector de escritorio de VCFR para oír notas al pie "
                         + "o explicar el último párrafo leído. Aquí puedes guardar el texto que compartas.");
                 break;
             case "help":
-                status.setText("Órdenes: pausa, continúa, siguiente frase, frase anterior, guarda nota, dicta una nota.");
+                status.setText("Órdenes: pausa, continúa, siguiente frase, frase anterior, guarda nota, dicta una nota, subraya esta frase, explica esta frase.");
                 break;
             default:
                 status.setText("No reconocí una orden. Di «ayuda» para ver la lista.");
@@ -769,12 +807,15 @@ public final class MainActivity extends Activity {
     protected void onStop() {
         visible = false;
         if (listening) stopListening();
+        explanation.cancel();
         super.onStop();
     }
 
     @Override
     protected void onDestroy() {
         stopListening();
+        reader.close();
+        explanation.close();
         io.shutdown();
         super.onDestroy();
     }
