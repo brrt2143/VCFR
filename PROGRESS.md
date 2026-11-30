@@ -31,3 +31,9 @@ Desde esta copia de trabajo ejecuta `python3 -m unittest vcfr/test_*.py` y `sh a
 - Probar servicios reales de OpenRouter y Hermes con un párrafo autorizado. La integración HTTP y la inferencia local sí se probaron; estas cuentas y sus credenciales no se utilizaron.
 
 Las ramas de entrega y publicación conservan las referencias previas. Los cambios se registraron únicamente en la rama de desarrollo local.
+
+### Segunda pasada de validación manual
+
+El 30 de noviembre se repitieron las 71 pruebas Python y el guion Java de Android con éxito. Se instaló el ZIP del complemento en un perfil temporal de Calibre y se invocó su acción real sobre una biblioteca de prueba con selección programática. La copia del EPUB coincidió byte a byte con el original. El proceso de VCFR iniciado por Qt indexó los dos párrafos y la nota de la demo. Tk llegó a la apertura de la ventana y falló al conectar con la pantalla `:0`. La selección mediante clic y la sesión real con Readest siguen pendientes.
+
+El servidor de audio rechazó la conexión. El entorno Android dispone de platform-tools y Java 27, sin Gradle 8.7 ni la plataforma y herramientas de compilación 35. No había conexión con ADB ni con la API local de Hermes en el puerto 8642, y esta sesión carecía de una clave OpenRouter configurada. Las pruebas físicas, la compilación del APK y las consultas a las dos cuentas permanecen pendientes.
