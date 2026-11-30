@@ -51,3 +51,5 @@ Git confirmó que desde la implementación `9ce0ec8` solo se había modificado e
 Con el SDK instalado por el usuario, se corrigió un conflicto de rutas de preferencias del entorno temporal de Gradle. `assembleDebug` completó las 31 tareas con Gradle 8.7 y JDK 17. El APK contiene `org.vcfr.android` 0.1.0, con API mínima 29 y objetivo 35. `apksigner verify --verbose` confirmó firma v2 con un firmante. SHA-256: `00d4927489b8304b1f9a7034afbb6eb8bb36b49494362770202b254e076f03a1`. El código fuente Android compilado coincide con el de esta rama.
 
 La siguiente comprobación Android es física. El daemon ADB arrancó y `devices -l` devolvió una lista vacía. No se instaló el APK en ningún teléfono. Las demás validaciones abiertas están en BLOCKERS.md.
+
+El ensayo físico alcanzó la detección USB del Redmi (2717:ff48). La terminal reportó «no permissions». Se verificó la regla Xiaomi de android-udev, el grupo adbusers y la etiqueta uaccess. La instalación aún espera acceso USB y, si Android la solicita, autorización de depuración.

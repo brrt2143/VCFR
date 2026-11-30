@@ -45,7 +45,7 @@
     "id": "telefono",
     "criterio": "Captura y comandos en teléfono Android",
     "estado": "bloqueada",
-    "evidencia": "APK disponible. El daemon ADB arrancó correctamente y devices -l devolvió la lista vacía."
+    "evidencia": "APK disponible. El Redmi aparece por USB; ADB indica no permissions antes de instalar. Pendiente acceso del usuario al dispositivo y confirmación de la instalación."
   },
   {
     "id": "openrouter",
