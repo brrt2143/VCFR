@@ -50,6 +50,12 @@ class VideoNotesWindow:
         self.start_button = ttk.Button(options, text="Transcribir", command=self.start, style="Accent.TButton")
         self.start_button.pack(side="right")
 
+        menu_bar = tk.Menu(self.top)
+        self.transcript_menu = tk.Menu(menu_bar, tearoff=False)
+        self.transcript_menu.add_command(label="Exportar subtítulos SRT…", command=self.export_subtitles)
+        menu_bar.add_cascade(label="Transcripción", menu=self.transcript_menu)
+        self.top.configure(menu=menu_bar)
+
         self.listing = ttk.Treeview(frame, columns=("time", "text"), show="headings", selectmode="browse")
         self.listing.heading("time", text="Tiempo")
         self.listing.heading("text", text="Transcripción")
@@ -186,6 +192,23 @@ class VideoNotesWindow:
         part = result.segments[index]
         reference = youtube_timestamp_url(result.source, part.start) or safe_source_label(result.source)
         review_card(self.top, part.text, f"{result.title} · {format_timestamp(part.start)} · {reference}")
+
+    def export_subtitles(self):
+        from .subtitles import render_srt
+
+        result, _, _, _ = self.workspace.snapshot()
+        subtitles = render_srt(result.segments) if result else ""
+        if not subtitles:
+            self.status.set("Primero abre una transcripción con texto.")
+            return
+        path = filedialog.asksaveasfilename(parent=self.top, defaultextension=".srt",
+                                            filetypes=[("Subtítulos SubRip", "*.srt")])
+        if path:
+            try:
+                pathlib.Path(path).write_text(subtitles, encoding="utf-8")
+                self.status.set(f"Subtítulos guardados en {path}")
+            except OSError as error:
+                messagebox.showerror("Exportar subtítulos", str(error), parent=self.top)
 
     def listen(self):
         try:

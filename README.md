@@ -16,6 +16,10 @@ Asistente local de lectura por voz y captura de notas para lectores de libros el
 
 ## Novedades por entrega
 
+### 2027-01-04 · Exportar subtítulos SRT
+
+En la ventana de video, el menú **Transcripción → Exportar subtítulos SRT…** guarda los fragmentos con marcas de tiempo y texto UTF-8.
+
 ### 2026-12-28 · Exportar tarjetas a Anki
 
 Para crear una tarjeta de Anki, usa **Crear tarjeta del párrafo actual** en el lector o **Crear tarjeta** en la transcripción. Revisa la respuesta, escribe la pregunta y exporta el TSV. En Anki, importa con el tipo Básico, asignando la primera columna al anverso y la segunda al reverso. El reverso incluye la fuente.
@@ -181,7 +185,7 @@ Los créditos no implican que los proyectos mencionados patrocinen o respalden V
 ## Desarrollo
 
 ```bash
-python3 -m unittest vcfr.test_app vcfr.test_cards vcfr.test_history vcfr.test_video_notes
+python3 -m unittest vcfr.test_app vcfr.test_cards vcfr.test_history vcfr.test_menu vcfr.test_transcript_tools vcfr.test_video_notes
 python3 -m compileall -q vcfr vcfr_calibre
 python build_calibre_plugin.py
 ```
