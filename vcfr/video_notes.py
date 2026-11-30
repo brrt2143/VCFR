@@ -147,7 +147,7 @@ def transcribe_media(
 ) -> TranscriptionResult:
     """Transcribe a local media file or an accessible URL using CPU int8 Whisper."""
     source = validate_source(source)
-    if model_size not in MODEL_SIZES:
+    if model_size not in MODEL_SIZES and not (pathlib.Path(model_size).is_absolute() and (pathlib.Path(model_size) / "model.bin").is_file()):
         raise VideoNotesError("Elige un tamaño de modelo disponible.")
     if language not in LANGUAGES:
         raise VideoNotesError("Elige un idioma admitido o detección automática.")
@@ -259,7 +259,7 @@ class TranscriptWorkspace:
             self._source = source.strip()
 
     def configure(self, model_size: str, language: str):
-        if model_size not in MODEL_SIZES or language not in LANGUAGES:
+        if language not in LANGUAGES or (model_size not in MODEL_SIZES and not (pathlib.Path(model_size).is_absolute() and (pathlib.Path(model_size) / "model.bin").is_file())):
             raise VideoNotesError("La configuración de transcripción no es válida.")
         with self._lock:
             self._model_size = model_size

@@ -21,7 +21,8 @@ class VideoNotesWindow:
         self.top.minsize(700, 500)
         self.events = queue.Queue()
         self.source = tk.StringVar()
-        self.model = tk.StringVar(value="base")
+        self.model_folder = app.whisper_folder
+        self.model = tk.StringVar(value="carpeta" if self.model_folder else "base")
         self.language = tk.StringVar(value="auto")
         self.status = tk.StringVar(value="El audio se procesa localmente. Elige un archivo o enlace público.")
         self.top.configure(bg="#0b1220")
@@ -37,7 +38,9 @@ class VideoNotesWindow:
         options = ttk.Frame(frame)
         options.pack(fill="x", pady=6)
         ttk.Label(options, text="Modelo local").pack(side="left")
-        ttk.Combobox(options, textvariable=self.model, values=MODEL_SIZES, state="readonly", width=12).pack(side="left", padx=(6, 18))
+        self.model_box = ttk.Combobox(options, textvariable=self.model, values=(*MODEL_SIZES, "carpeta") if self.model_folder else MODEL_SIZES, state="readonly", width=12)
+        self.model_box.pack(side="left", padx=(6, 18))
+        ttk.Button(options, text="Carpeta local…", command=self.choose_model).pack(side="left")
         ttk.Label(options, text="Idioma").pack(side="left")
         ttk.Combobox(options, textvariable=self.language, values=sorted(LANGUAGES), state="readonly", width=12).pack(side="left", padx=6)
         self.source.trace_add("write", lambda *_: self.workspace.set_source(self.source.get()))
@@ -62,6 +65,7 @@ class VideoNotesWindow:
         ttk.Label(frame, text="Voz: «transcribe video», «siguiente fragmento», «guarda este fragmento», «guarda el fragmento anterior».", wraplength=850).pack(anchor="w", pady=(5, 0))
         self.workspace.subscribe(lambda event, value: self.events.put((event, value)))
         self.top.protocol("WM_DELETE_WINDOW", self.top.withdraw)
+        self.configure_workspace()
         self.top.after(100, self.poll)
 
     def exists(self):
@@ -74,6 +78,18 @@ class VideoNotesWindow:
         self.top.deiconify()
         self.top.lift()
         self.refresh()
+
+    def choose_model(self):
+        folder = filedialog.askdirectory(parent=self.top, title="Modelo de faster-whisper")
+        if not folder:
+            return
+        if not (pathlib.Path(folder) / "model.bin").is_file():
+            messagebox.showerror("Modelo local", "La carpeta debe contener model.bin.", parent=self.top)
+            return
+        self.model_folder = folder
+        self.app.set_whisper_folder(folder)
+        self.model_box.configure(values=(*MODEL_SIZES, "carpeta"))
+        self.model.set("carpeta")
 
     def browse(self):
         path = filedialog.askopenfilename(
@@ -88,14 +104,14 @@ class VideoNotesWindow:
     def start(self):
         try:
             self.workspace.set_source(self.source.get())
-            self.workspace.configure(self.model.get(), self.language.get())
+            self.workspace.configure(self.model_folder if self.model.get() == "carpeta" else self.model.get(), self.language.get())
             self.workspace.start()
         except VideoNotesError as error:
             messagebox.showerror("No se pudo iniciar", str(error), parent=self.top)
 
     def configure_workspace(self):
         try:
-            self.workspace.configure(self.model.get(), self.language.get())
+            self.workspace.configure(self.model_folder if self.model.get() == "carpeta" else self.model.get(), self.language.get())
         except VideoNotesError:
             pass
 

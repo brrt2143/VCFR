@@ -232,6 +232,7 @@ class App:
         self.wake_phrase = WAKE_PHRASE
         self.assistant_provider = ASSISTANT_PROVIDER
         self.voz = False
+        self.whisper_folder = CONFIG.get("whisper_folder", "")
         self.video_workspace = TranscriptWorkspace()
         self.video_window = None
         self.root.configure(bg="#0b1220")
@@ -530,6 +531,13 @@ class App:
     def send_entry(self):
         self.submit(self.entry.get())
         self.entry.delete(0, "end")
+
+    def set_whisper_folder(self, folder):
+        CONFIG["whisper_folder"] = self.whisper_folder = folder
+        CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
+        temporary = CONFIG_FILE.with_suffix(".tmp")
+        temporary.write_text(json.dumps(CONFIG, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        temporary.replace(CONFIG_FILE)
 
     def open_video_notes(self):
         self.q.put(("open_video_notes", None))
