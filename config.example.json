@@ -17,5 +17,17 @@
   "lmstudio_url": "http://127.0.0.1:1234",
   "lms_path": "~/.lmstudio/bin/lms",
   "mpris_service": "org.mpris.MediaPlayer2.readest",
-  "keyboard_fallback": true
+  "keyboard_fallback": true,
+  "contextual_reading": {
+    "primary_voice": "es",
+    "secondary_voice": "es+f3",
+    "mode": "omit",
+    "provider": "lmstudio",
+    "endpoint": "http://127.0.0.1:1234/v1",
+    "model": "liquid/lfm2.5-1.2b",
+    "language": "es",
+    "depth": "normal",
+    "api_key_env": "",
+    "timeout": 30
+  }
 }

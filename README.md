@@ -14,6 +14,36 @@ Asistente local de lectura por voz y captura de notas para lectores de libros el
 
 **Estado:** demostración funcional en Linux; integración con Calibre empaquetada, todavía pendiente de validación dentro de una instalación real de Calibre. No se anuncia como extensión nativa universal.
 
+## Lectura local con dos voces
+
+Abre un EPUB con `python3 -m vcfr.app --book libro.epub` y pulsa **Leer con VCFR**. Si el lector externo seleccionado estaba reproduciendo, VCFR lo pausa. La narración propia empieza al principio del párrafo identificado o en el primero del libro si aún no hay coincidencia. **Volver al lector externo** cierra esta sesión. En el modo habitual, Readest y Calibre conservan sus controles.
+
+En **Voces y notas…** elige dos voces de eSpeak NG, por ejemplo `es` y `es+f3`. Puedes consultar los identificadores con `espeak-ng --voices`. La narración requiere eSpeak NG y mpv. Ambos funcionan sin red. Los índices JSON anteriores siguen sirviendo para el texto principal. Abre de nuevo el EPUB o vuelve a indexarlo para incorporar las referencias de notas.
+
+| Modo | Qué ocurre al llegar a una referencia |
+| --- | --- |
+| Omitir notas | Continúa la voz principal. |
+| Leer notas | La voz secundaria lee la nota y la principal continúa tras la referencia. |
+| Leer notas al final del párrafo | Termina el texto principal y luego se leen las notas en orden de aparición. |
+
+El índice resuelve referencias EPUB dentro del mismo archivo y entre capítulos y archivos de notas. Cada nota enlazada se narra una vez por recorrido y los enlaces de vuelta se excluyen de la narración. Un superíndice sin destino identificable queda como texto del libro.
+
+**Explicar último párrafo** pausa el audio en curso y usa el último párrafo principal que terminó de sonar. Durante el primer párrafo, VCFR avisa que aún falta una lectura completa. Al recibir la explicación, la lee con la voz secundaria. **Continuar** devuelve el audio al punto interrumpido, incluso dentro de un fragmento. Puedes cancelar durante la consulta o mientras escuchas la respuesta. Este seguimiento requiere la narración local porque los metadatos MPRIS de un reproductor externo no confirman cuándo termina de sonar cada párrafo.
+
+### Configurar las explicaciones
+
+En **Voces y notas…** elige el proveedor, el identificador del modelo, el idioma (español, inglés, francés o portugués), la profundidad y el tiempo máximo. La lectura y las notas funcionan aunque el modelo esté apagado.
+
+| Proveedor | Configuración |
+| --- | --- |
+| LM Studio / Ollama | Inicia el servidor y selecciona un modelo instalado. Los valores locales habituales son `http://127.0.0.1:1234/v1` y `http://127.0.0.1:11434/v1`, respectivamente. |
+| OpenRouter | Selecciona el modelo de tu cuenta. Configura `OPENROUTER_API_KEY` en el entorno del proceso que abre VCFR. |
+| Hermes / compatible | Indica la URL base de un servidor que ofrezca chat compatible con OpenAI y el nombre de modelo que acepta. Para Hermes se necesita el servidor API habilitado. Utiliza un perfil de explicación sin herramientas que actúen sobre tus archivos. |
+
+El formulario guarda el **nombre** de la variable de entorno de la clave. Para un destino externo, Hermes, una pasarela compatible o un modelo de nube de Ollama reconocido, cada solicitud muestra el párrafo, el modelo y el destino antes del envío. **Cancelar** descarta esa solicitud. Si tu servidor local reenvía consultas o desconoces dónde se ejecuta el modelo, selecciona **compatible** para confirmar cada envío. Cancelar una solicitud ya enviada cierra la conexión y descarta la respuesta. El proveedor puede haber recibido el texto.
+
+La [demostración reproducible](demo/lectura-contextual.md) incluye un EPUB original, un servidor de prueba local e instrucciones para ensayar con un modelo real. En Android, el [compañero](android/README.md) sigue trabajando con texto compartido y sesiones multimedia externas.
+
 ## Novedades por entrega
 
 ### 2027-01-25 · Marcar fragmentos para volver a ellos
@@ -151,6 +181,12 @@ El ZIP está construido con `python build_calibre_plugin.py`. Se recomienda prob
 
 | Orden (tras tu frase de activación) | Acción |
 | --- | --- |
+| inicia lectura local / salir de lectura local | Iniciar la narración de VCFR o devolver el control al lector externo |
+| leer notas / omitir notas | Leer notas al encontrar la referencia o desactivarlas |
+| leer notas al final del párrafo | Acumular las notas hasta el final del párrafo |
+| cambiar voz de notas | Alternar el timbre secundario. En «Voces y notas…» puedes elegir un identificador concreto. |
+| explícame esto / explica el último párrafo | Pausar y explicar el último párrafo terminado en la narración de VCFR |
+| cancelar explicación / continúa | Cancelar la consulta o la voz de la explicación, o regresar a la lectura |
 | pausa / detente | Pausar y comprobar el estado |
 | continúa / reanuda / sigue leyendo | Reanudar |
 | guarda este párrafo / subraya este párrafo | Guardar la captura actual en Markdown sin detener la lectura |
@@ -169,11 +205,13 @@ El ZIP está construido con `python build_calibre_plugin.py`. Se recomienda prob
 | guarda este fragmento / guarda el fragmento anterior | Añadir cita con marca de tiempo a la nota configurada |
 | muestra la transcripción | Mostrar el texto del fragmento seleccionado |
 
+Con altavoces, la escucha de órdenes se suspende mientras VCFR reproduce su narración. Para dar órdenes durante la reproducción, conecta auriculares y activa **Uso auriculares: aceptar órdenes mientras VCFR habla**. También puedes pausar con el botón y hablar. Las órdenes escritas funcionan en cualquier momento.
+
 La ventana **Transcribir video** acepta un archivo de audio/video local o una URL pública compatible con yt-dlp. El modelo procesa audio en el equipo; el modelo elegido puede ocupar espacio en disco. Si eliges una carpeta local, puedes transcribir archivos sin conexión. En enlaces web, yt-dlp obtiene audio en una carpeta temporal que se elimina al finalizar. VCFR escribe el título, texto, tiempos y una referencia limpia en la misma nota configurada en `config.json`; en YouTube la referencia abre el video en ese momento. Las órdenes de transcripción y captura usan un catálogo cerrado y no necesitan un modelo de IA conversacional. La selección en pantalla sigue disponible si no activas el micrófono.
 
 ## Privacidad y seguridad
 
-El reconocimiento de voz, la extracción de EPUB y las notas se procesan localmente. El texto del libro solo se envía al servidor de LM Studio u Ollama que selecciones, en localhost, cuando pides una explicación, resumen o función similar. VCFR no evita DRM ni modifica el archivo del libro. Las acciones automatizadas son una lista cerrada; las respuestas del modelo no ejecutan comandos. Revisa la licencia local del modelo y las condiciones del lector.
+El reconocimiento de voz, la extracción de EPUB y las notas se procesan localmente. Las consultas del lector externo usan su servidor local. La explicación contextual de la narración propia usa el proveedor y la autorización descritos arriba. VCFR no evita DRM ni modifica el archivo del libro. Las acciones automatizadas son una lista cerrada; las respuestas del modelo no ejecutan comandos. Revisa la licencia local del modelo y las condiciones del lector.
 
 El video de demostración (`demo/VCFR-Demo.mp4`) usa escenas gráficas originales y una narración neural local en español mexicano generada con Piper. No contiene grabaciones de usuarios ni llamadas a servicios de generación remotos. El texto de la narración, el generador de escenas y el script de reconstrucción se incluyen en `demo/`.
 
@@ -197,7 +235,8 @@ Los créditos no implican que los proyectos mencionados patrocinen o respalden V
 ## Desarrollo
 
 ```bash
-python3 -m unittest vcfr.test_app vcfr.test_cards vcfr.test_history vcfr.test_menu vcfr.test_transcript_tools vcfr.test_video_notes
+python3 -m unittest vcfr/test_*.py
+sh android/tools/test-command-parser.sh
 python3 -m compileall -q vcfr vcfr_calibre
 python build_calibre_plugin.py
 ```

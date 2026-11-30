@@ -7,3 +7,5 @@ El texto está en [`narration-es.txt`](narration-es.txt); las imágenes fuente s
 Para regenerar el audio y el MP4, instala `piper-tts` con `python3 -m pip install piper-tts`, instala FFmpeg y ejecuta [`build_video.sh`](build_video.sh). El script descarga el modelo de voz de alta calidad (aprox. 63 MB) a `demo/.models/`; los pesos no se incluyen en el repositorio. Las siete imágenes fuente ya están en `frames/`. Puedes escoger otra voz de español en el catálogo de [Piper Voices](https://huggingface.co/rhasspy/piper-voices/tree/main/es).
 
 Las herramientas mencionadas conservan sus licencias y marcas originales; la licencia MIT de VCFR se aplica al código propio del proyecto.
+
+La [demostración de lectura contextual](lectura-contextual.md) usa un EPUB generado localmente para probar las dos voces, las notas a pie de página y las explicaciones del último párrafo.

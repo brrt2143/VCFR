@@ -14,6 +14,14 @@ La captura desde Compartir requiere Android 10 o superior. Las órdenes habladas
 - Ofrece órdenes cerradas en español, inglés, francés y portugués. La escucha comienza al tocar el botón, usa `createOnDeviceSpeechRecognizer`, se detiene cuando VCFR pasa al fondo y no usa palabra de activación.
 - La opción «dicta una nota» guarda la siguiente frase reconocida como una nota Markdown.
 
+## Notas al pie y explicación del último párrafo
+
+El lector de escritorio de VCFR usa el índice del EPUB y el avance de su propia narración para leer notas y explicar un párrafo terminado. El compañero Android recibe selecciones mediante **Compartir** y muestra el título de la sesión multimedia externa. Esa información carece de referencias a las notas y de una señal de fin de párrafo.
+
+En Android, «Leer notas», «Omitir notas», «Cambiar voz de notas», «Explícame esto» y «Explica el último párrafo» muestran cómo acceder a la lectura contextual en el escritorio. El reproductor conserva su estado y la captura permanece en el editor. El teléfono sigue funcionando sin permiso de Internet.
+
+**Prueba pendiente en teléfono físico.** Comparte un fragmento, inicia la escucha en español y di «Explícame esto» durante la reproducción. Comprueba que se muestra la indicación de escritorio, que el reproductor sigue donde estaba y que la cita continúa disponible para guardarla. Repite con «Leer notas».
+
 ## Alcance deliberado
 
 Esta app móvil **todavía no transcribe por sí sola archivos de video ni extrae el audio interno de YouTube u otros reproductores**. El primer alcance móvil se centra en texto compartido, dictado y control de sesiones multimedia. La transcripción de archivos con Whisper local, marcas de tiempo y notas enlazadas queda como siguiente fase, después de elegir y probar un motor Android local que pueda compilarse desde sus fuentes en F-Droid. En equipos sin reconocimiento de voz integrado y local, las funciones escritas y los botones multimedia siguen disponibles.

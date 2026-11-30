@@ -654,6 +654,11 @@ public final class MainActivity extends Activity {
                 dictating = true;
                 status.setText("Di ahora el texto de tu nota; se guardará en cuanto termine la frase.");
                 break;
+            case "desktop_reader":
+                dictating = false;
+                status.setText("Abre el libro en el lector de escritorio de VCFR para oír notas al pie "
+                        + "o explicar el último párrafo leído. Aquí puedes guardar el texto que compartas.");
+                break;
             case "help":
                 status.setText("Órdenes: pausa, continúa, siguiente frase, frase anterior, guarda nota, dicta una nota.");
                 break;
