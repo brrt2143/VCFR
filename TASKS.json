@@ -1,0 +1,62 @@
+[
+  {
+    "id": "notas",
+    "criterio": "Indexación EPUB y tres modos de lectura con voces independientes",
+    "estado": "verificada",
+    "evidencia": "9ce0ec8 · suite de lectura e indexación"
+  },
+  {
+    "id": "explicacion",
+    "criterio": "Párrafo terminado, pausa, autorización, explicación y retorno",
+    "estado": "verificada",
+    "evidencia": "9ce0ec8 · prueba integrada y prueba de inferencia local"
+  },
+  {
+    "id": "suite",
+    "criterio": "Pruebas Python y pruebas Java del compañero",
+    "estado": "verificada",
+    "evidencia": "71 pruebas Python; analizador de comandos y 13 comprobaciones de escritura Android"
+  },
+  {
+    "id": "calibre",
+    "criterio": "Complemento real de Calibre e indexación desde su lanzador",
+    "estado": "verificada",
+    "evidencia": "2f19582 · EPUB exportado íntegro, dos párrafos y una nota"
+  },
+  {
+    "id": "gnome",
+    "criterio": "Selección por clic en Calibre, ventana Tk y coexistencia con Readest",
+    "estado": "bloqueada",
+    "evidencia": "Pantalla GNOME inaccesible"
+  },
+  {
+    "id": "audio",
+    "criterio": "Dos voces audibles, micrófono, cancelación y retorno con equipo físico",
+    "estado": "bloqueada",
+    "evidencia": "Servidor de audio inaccesible"
+  },
+  {
+    "id": "apk",
+    "criterio": "Compilar APK debug de esta rama",
+    "estado": "bloqueada",
+    "evidencia": "assembleDebug con JDK 17 y Gradle 8.7 salió con código 1 al resolver las dependencias de compileDebugJavaWithJavac. Pendiente decisión del usuario en sdkmanager."
+  },
+  {
+    "id": "telefono",
+    "criterio": "Captura y comandos en teléfono Android",
+    "estado": "bloqueada",
+    "evidencia": "Requiere APK y teléfono accesible"
+  },
+  {
+    "id": "openrouter",
+    "criterio": "Explicación con modelo de cuenta OpenRouter",
+    "estado": "bloqueada",
+    "evidencia": "Falta credencial en el entorno"
+  },
+  {
+    "id": "hermes",
+    "criterio": "Petición a través del servidor API real de Hermes",
+    "estado": "bloqueada",
+    "evidencia": "El gateway oficial no pudo abrir el socket Unix de control (EPERM). No llegó a recibir el párrafo."
+  }
+]

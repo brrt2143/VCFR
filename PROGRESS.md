@@ -37,3 +37,11 @@ Las ramas de entrega y publicación conservan las referencias previas. Los cambi
 El 30 de noviembre se repitieron las 71 pruebas Python y el guion Java de Android con éxito. Se instaló el ZIP del complemento en un perfil temporal de Calibre y se invocó su acción real sobre una biblioteca de prueba con selección programática. La copia del EPUB coincidió byte a byte con el original. El proceso de VCFR iniciado por Qt indexó los dos párrafos y la nota de la demo. Tk llegó a la apertura de la ventana y falló al conectar con la pantalla `:0`. La selección mediante clic y la sesión real con Readest siguen pendientes.
 
 El servidor de audio rechazó la conexión. El entorno Android dispone de platform-tools y Java 27, sin Gradle 8.7 ni la plataforma y herramientas de compilación 35. No había conexión con ADB ni con la API local de Hermes en el puerto 8642, y esta sesión carecía de una clave OpenRouter configurada. Las pruebas físicas, la compilación del APK y las consultas a las dos cuentas permanecen pendientes.
+
+### Reanudación desde 2f19582
+
+Git confirmó que desde la implementación `9ce0ec8` solo se había modificado este registro. Las 18 referencias de entrega y publicación coincidían con las referencias previamente verificadas. Se recuperó la siguiente tarea desde este documento. Las pruebas ya cerradas conservan su resultado anterior.
+
+- Se prepararon en aislamiento Gradle 8.7 y un JDK 17, verificando sus SHA-256. Se ejecutó `assembleDebug` con el código de Android de la rama. El fallo se produjo antes de compilar Java, al resolver dependencias: falta aceptar la licencia de Platform 35 y Build Tools 34. No se generó APK. En esta máquina queda una copia de las herramientas en `.cache/validacion-android`, fuera de Git, para la revisión interactiva solicitada por el usuario.
+- El backend LFM2.5 local arrancó para probar el gateway real de Hermes. El gateway devolvió código 1 por falta de acceso a sockets Unix antes de abrir su servidor HTTP. Ningún párrafo se envió. Se cerraron ambos procesos.
+- Pantalla, audio, teléfono y credencial OpenRouter siguen sin estar disponibles en esta sesión. Los criterios y las condiciones de reanudación están en [TASKS.json](TASKS.json), [BLOCKERS.md](BLOCKERS.md) y [HANDOFF.md](HANDOFF.md).
