@@ -16,6 +16,10 @@ Asistente local de lectura por voz y captura de notas para lectores de libros el
 
 ## Novedades por entrega
 
+### 2027-01-11 · Buscar texto en una transcripción
+
+**Buscar texto…** y **Buscar siguiente** recorren la transcripción desde el fragmento seleccionado y vuelven al inicio al alcanzar el final. La búsqueda admite palabras sin acentos.
+
 ### 2027-01-04 · Exportar subtítulos SRT
 
 En la ventana de video, el menú **Transcripción → Exportar subtítulos SRT…** guarda los fragmentos con marcas de tiempo y texto UTF-8.
