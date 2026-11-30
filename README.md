@@ -1,5 +1,7 @@
 # VCFR — Voice Command For Readest
 
+[Repositorio en GitHub](https://github.com/brrt2143/VCFR)
+
 ![Identidad visual de VCFR](assets/vcfr-logo.svg)
 
 ## Demostración en video
@@ -11,6 +13,12 @@ https://github.com/user-attachments/assets/5c8b4d10-2e13-4b9c-b366-e373534ce416
 Asistente local de lectura por voz y captura de notas para lectores de libros electrónicos. VCFR controla lectores que anuncian sus controles mediante MPRIS (pausa, reanuda, frase anterior/siguiente y velocidad cuando el reproductor lo admite), reconoce órdenes con Vosk y usa un servidor compatible con la API de OpenAI en LM Studio para explicar el texto seleccionado. Las notas son Markdown, por lo que funcionan en Obsidian y otros editores.
 
 **Estado:** demostración funcional en Linux; integración con Calibre empaquetada, todavía pendiente de validación dentro de una instalación real de Calibre. No se anuncia como extensión nativa universal.
+
+## Novedades por entrega
+
+### 2026-11-30 · Elegir un modelo Whisper local
+
+Para usar Whisper sin red, abre **Transcribir video → Carpeta local…** y selecciona la carpeta del modelo CTranslate2 que contiene model.bin. VCFR recuerda esa carpeta para la próxima sesión.
 
 ## Qué hace
 
@@ -50,7 +58,7 @@ La documentación de Readest publica TTS y un complemento de Calibre para admini
 - Linux con escritorio gráfico, Python 3.10 o posterior, `python3-tk`, `xdotool`, `busctl`, `wpctl`, `pw-record` y `espeak-ng`.
 - PipeWire/PulseAudio con una fuente de audio disponible.
 - LM Studio u Ollama opcionales para preguntas; el control, guardado y comandos cerrados funcionan sin ningún modelo. Configura el servidor local ligado a `127.0.0.1`.
-- Para transcribir: instala el extra local `.[video]`; para URLs públicas instala `.[video-online]`. Se usa [faster-whisper](https://github.com/SYSTRAN/faster-whisper) en CPU/int8; la primera ejecución descarga el modelo Whisper elegido y lo guarda en la caché local del motor. Para URL se usa [yt-dlp](https://github.com/yt-dlp/yt-dlp), que descarga audio temporalmente y lo elimina al terminar. Requiere una fuente a la que tengas acceso; VCFR no omite DRM ni controles de acceso.
+- Para transcribir: instala el extra local `.[video]`; para URLs públicas instala `.[video-online]`. Se usa [faster-whisper](https://github.com/SYSTRAN/faster-whisper) en CPU/int8; si eliges un modelo por nombre, el motor lo descarga cuando falta en su caché. También puedes seleccionar una carpeta con un modelo ya descargado. Para URL se usa [yt-dlp](https://github.com/yt-dlp/yt-dlp), que descarga audio temporalmente y lo elimina al terminar. Requiere una fuente a la que tengas acceso; VCFR no omite DRM ni controles de acceso.
 - Para órdenes habladas: Vosk y el modelo acústico del idioma seleccionado, descargado aparte; instrucciones abajo.
 - El lector debe exponer MPRIS y metadatos con texto suficiente para reconocer el párrafo. La vista previa muestra cuándo VCFR no logra identificarlo.
 
@@ -130,7 +138,7 @@ El ZIP está construido con `python build_calibre_plugin.py`. Se recomienda prob
 | guarda este fragmento / guarda el fragmento anterior | Añadir cita con marca de tiempo a la nota configurada |
 | muestra la transcripción | Mostrar el texto del fragmento seleccionado |
 
-La ventana **Transcribir video** acepta un archivo de audio/video local o una URL pública compatible con yt-dlp. El modelo procesa audio en el equipo; el modelo elegido puede ocupar espacio en disco y la primera ejecución necesita descargarlo. En enlaces web, yt-dlp obtiene audio en una carpeta temporal que se elimina al finalizar. VCFR escribe el título, texto, tiempos y una referencia limpia en la misma nota configurada en `config.json`; en YouTube la referencia abre el video en ese momento. Las órdenes de transcripción y captura usan un catálogo cerrado y no necesitan un modelo de IA conversacional. La selección en pantalla sigue disponible si no activas el micrófono.
+La ventana **Transcribir video** acepta un archivo de audio/video local o una URL pública compatible con yt-dlp. El modelo procesa audio en el equipo; el modelo elegido puede ocupar espacio en disco. Si eliges una carpeta local, puedes transcribir archivos sin conexión. En enlaces web, yt-dlp obtiene audio en una carpeta temporal que se elimina al finalizar. VCFR escribe el título, texto, tiempos y una referencia limpia en la misma nota configurada en `config.json`; en YouTube la referencia abre el video en ese momento. Las órdenes de transcripción y captura usan un catálogo cerrado y no necesitan un modelo de IA conversacional. La selección en pantalla sigue disponible si no activas el micrófono.
 
 ## Privacidad y seguridad
 
@@ -163,10 +171,8 @@ python3 -m compileall -q vcfr vcfr_calibre
 python build_calibre_plugin.py
 ```
 
-Las pruebas automatizadas están en `vcfr/test_app.py` y `vcfr/test_video_notes.py`. La interfaz de Calibre requiere el entorno Python embebido de Calibre para su verificación real. Las dependencias opcionales de transcripción no se necesitan para ejecutar la suite.
+El comando ejecuta los módulos `vcfr/test_*.py` de esta versión. La interfaz de Calibre requiere el entorno Python embebido de Calibre para su verificación real. Las dependencias opcionales de transcripción no se necesitan para ejecutar la suite.
 
 ## Licencia
 
 El software VCFR se publica bajo [MIT](LICENSE). La obra de demostración conserva por separado los avisos y condiciones de Project Gutenberg.
-
-Para usar Whisper sin red, abre **Transcribir video → Carpeta local…** y selecciona la carpeta del modelo CTranslate2 que contiene model.bin. VCFR recuerda esa carpeta para la próxima sesión.
