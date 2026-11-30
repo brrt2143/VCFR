@@ -610,7 +610,7 @@ class App:
         command = parse_command(text, getattr(self, "language", LANGUAGE))
         video_commands = {
             "transcribe_video", "save_video_segment", "save_previous_video_segment",
-            "next_video_segment", "previous_video_segment", "show_video_segment",
+            "next_video_segment", "previous_video_segment", "show_video_segment", "play_video_segment",
         }
         if command == "open_video_notes":
             self.q.put(("open_video_notes", None))
@@ -635,6 +635,9 @@ class App:
                 segment = self.video_workspace.move(1 if command == "next_video_segment" else -1)
                 self.q.put(("video_select", segment))
                 self.q.put(("state", "Fragmento seleccionado · " + f"{segment.start:.1f}s"))
+                return
+            if command == "play_video_segment":
+                self.video_workspace.play_current()
                 return
             if command == "show_video_segment":
                 if current is None:
@@ -971,6 +974,7 @@ class App:
             self.root.after(100, self.events)
 
     def close(self):
+        self.video_workspace.stop_playback()
         self.stop.set()
         self.listening.clear()
         for p in [self.recorder, self.voice]:

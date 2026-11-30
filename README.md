@@ -16,6 +16,10 @@ Asistente local de lectura por voz y captura de notas para lectores de libros el
 
 ## Novedades por entrega
 
+### 2026-12-21 · Escuchar el fragmento seleccionado
+
+Con el archivo original disponible, **Escuchar** o «reproduce este fragmento» reproduce solo el intervalo seleccionado mediante ffplay (FFmpeg).
+
 ### 2026-12-14 · Reabrir una transcripción
 
 El historial del panel guarda cada transcripción completa y su posición en el directorio de datos privado del usuario. Pulsa **Historial… → Reabrir** para volver al último fragmento seleccionado.

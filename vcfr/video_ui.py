@@ -59,6 +59,7 @@ class VideoNotesWindow:
         self.listing.bind("<<TreeviewSelect>>", self.on_select)
         nav = ttk.Frame(frame)
         nav.pack(fill="x", pady=4)
+        ttk.Button(nav, text="Escuchar", command=self.listen).pack(side="left")
         ttk.Button(nav, text="Historial…", command=self.history_dialog).pack(side="left", padx=4)
         ttk.Button(nav, text="← Anterior", command=lambda: self.move(-1)).pack(side="left")
         ttk.Button(nav, text="Siguiente →", command=lambda: self.move(1)).pack(side="left", padx=6)
@@ -173,6 +174,12 @@ class VideoNotesWindow:
             self.listing.selection_set(str(index))
             self.listing.see(str(index))
             self.status.set(f"Seleccionado {format_timestamp(segment.start)} · {segment.text}")
+
+    def listen(self):
+        try:
+            self.workspace.play_current()
+        except VideoNotesError as error:
+            self.status.set(str(error))
 
     def save(self):
         self.workspace.set_source(self.source.get())
