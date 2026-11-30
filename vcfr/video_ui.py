@@ -57,6 +57,9 @@ class VideoNotesWindow:
         self.transcript_menu.add_command(label="Buscar texto…", command=self.search_text)
         self.transcript_menu.add_command(label="Buscar siguiente", command=self.find_next)
         self.transcript_menu.add_command(label="Ir al tiempo…", command=self.jump_to_time)
+        self.transcript_menu.add_separator()
+        self.transcript_menu.add_command(label="Marcar o desmarcar fragmento", command=self.toggle_bookmark)
+        self.transcript_menu.add_command(label="Ir al siguiente marcador", command=self.next_bookmark)
         menu_bar.add_cascade(label="Transcripción", menu=self.transcript_menu)
         self.top.configure(menu=menu_bar)
 
@@ -196,6 +199,37 @@ class VideoNotesWindow:
         part = result.segments[index]
         reference = youtube_timestamp_url(result.source, part.start) or safe_source_label(result.source)
         review_card(self.top, part.text, f"{result.title} · {format_timestamp(part.start)} · {reference}")
+
+    def toggle_bookmark(self):
+        from sqlite3 import Error
+
+        result, index, _, _ = self.workspace.snapshot()
+        if not result or not result.segments or self.workspace.session_id is None:
+            self.status.set("Primero abre una transcripción guardada en el historial.")
+            return
+        try:
+            added = self.workspace.history.toggle_bookmark(self.workspace.session_id, index)
+        except (OSError, Error) as exc:
+            self.status.set(str(exc))
+            return
+        self.status.set("Marcador guardado." if added else "Marcador eliminado.")
+
+    def next_bookmark(self):
+        from sqlite3 import Error
+
+        result, index, _, _ = self.workspace.snapshot()
+        if not result or self.workspace.session_id is None:
+            self.status.set("Primero abre una transcripción guardada en el historial.")
+            return
+        try:
+            marks = self.workspace.history.bookmarks(self.workspace.session_id)
+            if not marks:
+                self.status.set("Esta transcripción todavía no tiene marcadores.")
+                return
+            target = next((mark for mark in marks if mark > index), marks[0])
+            self.select_segment(self.workspace.select(target))
+        except (OSError, Error, VideoNotesError) as exc:
+            self.status.set(str(exc))
 
     def jump_to_time(self):
         from .time_navigation import segment_at_time

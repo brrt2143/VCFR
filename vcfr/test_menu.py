@@ -47,3 +47,12 @@ class TranscriptMenuTests(unittest.TestCase):
             self.window.jump_to_time()
             self.assertEqual(self.workspace.current().text, "Árbol")
             self.window.status.set.assert_called_with("El tiempo indicado es anterior al primer fragmento.")
+
+    def test_bookmark_navigation_and_removal(self):
+        self.window.toggle_bookmark()
+        self.workspace.select(1)
+        self.window.next_bookmark()
+        self.assertEqual(self.workspace.current().text, "A --> B")
+        self.window.toggle_bookmark()
+        self.window.next_bookmark()
+        self.window.status.set.assert_called_with("Esta transcripción todavía no tiene marcadores.")

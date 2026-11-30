@@ -16,6 +16,10 @@ Asistente local de lectura por voz y captura de notas para lectores de libros el
 
 ## Novedades por entrega
 
+### 2027-01-25 · Marcar fragmentos para volver a ellos
+
+**Marcar o desmarcar fragmento** guarda un marcador en el historial local. **Ir al siguiente marcador** recorre los fragmentos marcados de esa transcripción, incluso después de volver a abrirla.
+
 ### 2027-01-18 · Ir a un instante del audio
 
 **Ir al tiempo…** selecciona el fragmento que contiene el instante indicado en segundos, MM:SS o HH:MM:SS. Después del primer separador, cada campo lleva dos dígitos (por ejemplo, `1:03` o `0:01:03`). Un silencio entre fragmentos lleva al siguiente. Un tiempo anterior al primer fragmento o igual o posterior al final del último muestra un aviso.
