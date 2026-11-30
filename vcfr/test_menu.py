@@ -39,3 +39,11 @@ class TranscriptMenuTests(unittest.TestCase):
         self.window.last_query = "casa"
         self.window.find_next()
         self.window.status.set.assert_called_with("Sin coincidencias para «casa».")
+
+    def test_jump_to_silence_and_before_start(self):
+        with patch("vcfr.video_ui.simpledialog.askstring", side_effect=["8", "0"]):
+            self.window.jump_to_time()
+            self.assertEqual(self.workspace.current().text, "Árbol")
+            self.window.jump_to_time()
+            self.assertEqual(self.workspace.current().text, "Árbol")
+            self.window.status.set.assert_called_with("El tiempo indicado es anterior al primer fragmento.")

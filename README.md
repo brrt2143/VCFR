@@ -16,6 +16,10 @@ Asistente local de lectura por voz y captura de notas para lectores de libros el
 
 ## Novedades por entrega
 
+### 2027-01-18 · Ir a un instante del audio
+
+**Ir al tiempo…** selecciona el fragmento que contiene el instante indicado en segundos, MM:SS o HH:MM:SS. Después del primer separador, cada campo lleva dos dígitos (por ejemplo, `1:03` o `0:01:03`). Un silencio entre fragmentos lleva al siguiente. Un tiempo anterior al primer fragmento o igual o posterior al final del último muestra un aviso.
+
 ### 2027-01-11 · Buscar texto en una transcripción
 
 **Buscar texto…** y **Buscar siguiente** recorren la transcripción desde el fragmento seleccionado y vuelven al inicio al alcanzar el final. La búsqueda admite palabras sin acentos.
