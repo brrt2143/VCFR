@@ -45,3 +45,9 @@ Git confirmó que desde la implementación `9ce0ec8` solo se había modificado e
 - Se prepararon en aislamiento Gradle 8.7 y un JDK 17, verificando sus SHA-256. Se ejecutó `assembleDebug` con el código de Android de la rama. El fallo se produjo antes de compilar Java, al resolver dependencias: falta aceptar la licencia de Platform 35 y Build Tools 34. No se generó APK. En esta máquina queda una copia de las herramientas en `.cache/validacion-android`, fuera de Git, para la revisión interactiva solicitada por el usuario.
 - El backend LFM2.5 local arrancó para probar el gateway real de Hermes. El gateway devolvió código 1 por falta de acceso a sockets Unix antes de abrir su servidor HTTP. Ningún párrafo se envió. Se cerraron ambos procesos.
 - Pantalla, audio, teléfono y credencial OpenRouter siguen sin estar disponibles en esta sesión. Los criterios y las condiciones de reanudación están en [TASKS.json](TASKS.json), [BLOCKERS.md](BLOCKERS.md) y [HANDOFF.md](HANDOFF.md).
+
+### Compilación tras la instalación interactiva del SDK
+
+Con el SDK instalado por el usuario, se corrigió un conflicto de rutas de preferencias del entorno temporal de Gradle. `assembleDebug` completó las 31 tareas con Gradle 8.7 y JDK 17. El APK contiene `org.vcfr.android` 0.1.0, con API mínima 29 y objetivo 35. `apksigner verify --verbose` confirmó firma v2 con un firmante. SHA-256: `00d4927489b8304b1f9a7034afbb6eb8bb36b49494362770202b254e076f03a1`. El código fuente Android compilado coincide con el de esta rama.
+
+La siguiente comprobación Android es física. El daemon ADB arrancó y `devices -l` devolvió una lista vacía. No se instaló el APK en ningún teléfono. Las demás validaciones abiertas están en BLOCKERS.md.

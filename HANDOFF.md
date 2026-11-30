@@ -10,4 +10,4 @@ Con el entorno Android disponible, usa la versión de Gradle y del JDK que figur
 
 El encargo original mantiene la campaña, las ramas programadas y GitHub fuera del alcance de estas comprobaciones.
 
-En este equipo la preparación Android queda en una carpeta de caché bajo la copia de trabajo. Desde la raíz de la rama, `python3 .cache/validacion-android/sdk-install.py` abre el instalador oficial para revisar la licencia en una terminal interactiva. Si se acepta y se completa la instalación, `python3 .cache/validacion-android/run-build.py` compila la copia Android preparada de `2f19582` y comprueba el APK. Si cambia el código Android, compila desde la nueva revisión.
+La compilación ya pasó. El APK de depuración está en `.cache/validacion-android/VCFR-0.1.0-debug.apk`. Para la tarea teléfono, desde esta copia de trabajo ejecuta `adb devices -l`. Con el teléfono autorizado, ejecuta `adb install -r .cache/validacion-android/VCFR-0.1.0-debug.apk`. Si ya existe una versión con otra firma, detente antes de eliminarla para conservar sus datos. Registra el resultado de compartir texto, guardar la nota y emitir una orden contextual.

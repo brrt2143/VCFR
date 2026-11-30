@@ -38,14 +38,14 @@
   {
     "id": "apk",
     "criterio": "Compilar APK debug de esta rama",
-    "estado": "bloqueada",
-    "evidencia": "assembleDebug con JDK 17 y Gradle 8.7 salió con código 1 al resolver las dependencias de compileDebugJavaWithJavac. Pendiente decisión del usuario en sdkmanager."
+    "estado": "verificada",
+    "evidencia": "assembleDebug exitoso, 31 tareas; apksigner verificó v2 con un firmante. SHA-256 00d4927489b8304b1f9a7034afbb6eb8bb36b49494362770202b254e076f03a1"
   },
   {
     "id": "telefono",
     "criterio": "Captura y comandos en teléfono Android",
     "estado": "bloqueada",
-    "evidencia": "Requiere APK y teléfono accesible"
+    "evidencia": "APK disponible. El daemon ADB arrancó correctamente y devices -l devolvió la lista vacía."
   },
   {
     "id": "openrouter",
