@@ -12,6 +12,7 @@ from .video_notes import LANGUAGES, MODEL_SIZES, TranscriptWorkspace, VideoNotes
 
 class VideoNotesWindow:
     def __init__(self, app, workspace: TranscriptWorkspace, note_path: pathlib.Path):
+        self.displayed_result = None
         self.app = app
         self.workspace = workspace
         self.note_path = pathlib.Path(note_path)
@@ -58,6 +59,7 @@ class VideoNotesWindow:
         self.listing.bind("<<TreeviewSelect>>", self.on_select)
         nav = ttk.Frame(frame)
         nav.pack(fill="x", pady=4)
+        ttk.Button(nav, text="Historial…", command=self.history_dialog).pack(side="left", padx=4)
         ttk.Button(nav, text="← Anterior", command=lambda: self.move(-1)).pack(side="left")
         ttk.Button(nav, text="Siguiente →", command=lambda: self.move(1)).pack(side="left", padx=6)
         ttk.Button(nav, text="Guardar fragmento actual", command=self.save).pack(side="right")
@@ -90,6 +92,38 @@ class VideoNotesWindow:
         self.app.set_whisper_folder(folder)
         self.model_box.configure(values=(*MODEL_SIZES, "carpeta"))
         self.model.set("carpeta")
+
+    def history_dialog(self):
+        from sqlite3 import Error
+        try:
+            sessions = self.workspace.history.recent()
+        except (OSError, Error) as exc:
+            messagebox.showerror("Historial", str(exc), parent=self.top)
+            return
+        if not sessions:
+            self.status.set("Todavía no hay transcripciones guardadas.")
+            return
+        dialog = tk.Toplevel(self.top)
+        dialog.title("Reabrir transcripción")
+        choices = tk.Listbox(dialog, width=60)
+        choices.pack(fill="both", expand=True)
+        for number, title in sessions:
+            choices.insert("end", f"{title}  ·  #{number}")
+
+        def reopen():
+            if not choices.curselection():
+                return
+            try:
+                result = self.workspace.reopen(sessions[choices.curselection()[0]][0])
+            except (VideoNotesError, ValueError, Error, OSError) as exc:
+                messagebox.showerror("Historial", str(exc), parent=dialog)
+                return
+            self.source.set(result.source)
+            self.refresh()
+            dialog.destroy()
+
+        ttk.Button(dialog, text="Reabrir", command=reopen).pack()
+        choices.bind("<Double-1>", lambda event: reopen())
 
     def browse(self):
         path = filedialog.askopenfilename(
@@ -155,8 +189,8 @@ class VideoNotesWindow:
         else:
             self.start_button.state(["!disabled"])
         if result:
-            existing = len(self.listing.get_children())
-            if existing != len(result.segments):
+            if result is not self.displayed_result:
+                self.displayed_result = result
                 self.listing.delete(*self.listing.get_children())
                 for number, segment in enumerate(result.segments):
                     self.listing.insert("", "end", iid=str(number), values=(format_timestamp(segment.start), segment.text))

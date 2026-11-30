@@ -16,6 +16,10 @@ Asistente local de lectura por voz y captura de notas para lectores de libros el
 
 ## Novedades por entrega
 
+### 2026-12-14 · Reabrir una transcripción
+
+El historial del panel guarda cada transcripción completa y su posición en el directorio de datos privado del usuario. Pulsa **Historial… → Reabrir** para volver al último fragmento seleccionado.
+
 ### 2026-12-07 · Compartir texto desde Android
 
 En Android, comparte el texto seleccionado con VCFR y elige la nota Markdown en la que quieres añadirlo. Consulta el [compañero Android](android/README.md).
@@ -170,7 +174,7 @@ Los créditos no implican que los proyectos mencionados patrocinen o respalden V
 ## Desarrollo
 
 ```bash
-python3 -m unittest vcfr.test_app vcfr.test_video_notes
+python3 -m unittest vcfr.test_app vcfr.test_history vcfr.test_video_notes
 python3 -m compileall -q vcfr vcfr_calibre
 python build_calibre_plugin.py
 ```
