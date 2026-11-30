@@ -1,6 +1,7 @@
 package org.vcfr.android;
 
 import java.text.Normalizer;
+import java.util.List;
 import java.util.Locale;
 
 /** Exact, closed command catalog; unknown speech is never interpreted as an action. */
@@ -29,6 +30,18 @@ public final class CommandParser {
         return result.toString();
     }
 
+    /** Keep the best transcription for dictation; for commands, try exact matches in rank order. */
+    public static String selectHypothesis(List<String> phrases, String language, boolean dictating) {
+        String first = "";
+        if (phrases == null) return first;
+        for (String phrase : phrases) {
+            if (phrase == null || phrase.trim().isEmpty()) continue;
+            if (dictating || !"unknown".equals(parse(phrase, language))) return phrase;
+            if (first.isEmpty()) first = phrase;
+        }
+        return first;
+    }
+
     public static String parse(String utterance, String language) {
         String phrase = normalize(utterance);
         String lang = language == null ? "es" : language.toLowerCase(Locale.ROOT).split("[-_]")[0];
@@ -47,9 +60,22 @@ public final class CommandParser {
         return "unknown";
     }
 
+    /** Vosk expects a JSON array of phrases in the model's spelling, including accents. */
+    public static String spanishGrammar() {
+        java.util.StringJoiner grammar = new java.util.StringJoiner(",", "[", "]");
+        for (String[] command : ES) {
+            for (int i = 1; i < command.length; i++) {
+                String escaped = command[i].replace("\\", "\\\\").replace("\"", "\\\"");
+                grammar.add("\"" + escaped + "\"");
+            }
+        }
+        grammar.add("\"[unk]\"");
+        return grammar.toString();
+    }
+
     private static final String[][] ES = {
         {"desktop_reader", "lee notas", "leer notas", "omitir notas", "leer notas al final del párrafo", "cambiar voz de notas", "explícame esto", "explica el último párrafo"},
-        {"pause", "pausa", "detente", "para"}, {"play", "continua", "reanuda", "sigue leyendo"},
+        {"pause", "pausa", "detente", "para"}, {"play", "continúa", "reanuda", "sigue leyendo"},
         {"next", "siguiente frase", "siguiente"}, {"previous", "frase anterior", "anterior"},
         {"save", "guarda nota", "guarda este texto", "guardar nota"},
         {"dictate", "dicta una nota", "nueva nota dictada"}, {"help", "ayuda", "lista de comandos"}

@@ -2,7 +2,7 @@
 
 Esta carpeta contiene la app Android nativa complementaria de VCFR. El objetivo es ofrecer control por voz y captura de lectura en teléfonos sin exigir una cuenta, servidor de IA, telemetría ni permiso de Internet.
 
-La captura desde Compartir requiere Android 10 o superior. Las órdenes habladas requieren Android 12 o superior y reconocimiento local disponible.
+Desde Android 10 puedes compartir texto y usar **Español (incluido en VCFR)**. Esta opción reconoce órdenes y dictado con el modelo Vosk que viene en el APK. También puedes seleccionar español de México, español de España, inglés, francés o portugués mediante el reconocedor local del sistema. Esas opciones requieren Android 12 o superior, un servicio de reconocimiento local y el idioma instalado en el teléfono.
 
 ## Qué incluye esta primera versión
 
@@ -11,7 +11,7 @@ La captura desde Compartir requiere Android 10 o superior. Las órdenes habladas
 - Compartir de nuevo suma el texto al borrador en lugar de sobrescribirlo; cancelar la selección nunca borra lo pendiente y, si guarda sin nota elegida, el guardado continúa solo al volver del selector.
 - El guardado solo añade al final de la nota: cierra la línea anterior, deja un bloque con cabecera, fecha y fuente, bloquea el doble guardado por toques repetidos y conserva el texto si la nota fue movida o el permiso se revocó, para reintentarlo tras volver a elegir el archivo.
 - Puede controlar pausa, reproducción y pista anterior/siguiente de reproductores que publican una sesión multimedia Android. Android requiere que la persona habilite explícitamente el acceso de notificaciones para consultar esas sesiones.
-- Ofrece órdenes cerradas en español, inglés, francés y portugués. La escucha comienza al tocar el botón, usa `createOnDeviceSpeechRecognizer`, se detiene cuando VCFR pasa al fondo y no usa palabra de activación.
+- Ofrece órdenes cerradas en español, inglés, francés y portugués. La escucha comienza al tocar el botón y se detiene cuando VCFR pasa al fondo. Di cada orden y deja una pausa breve al terminar.
 - La opción «dicta una nota» guarda la siguiente frase reconocida como una nota Markdown.
 
 ## Notas al pie y explicación del último párrafo
@@ -20,22 +20,32 @@ El lector de escritorio de VCFR usa el índice del EPUB y el avance de su propia
 
 En Android, «Leer notas», «Omitir notas», «Cambiar voz de notas», «Explícame esto» y «Explica el último párrafo» muestran cómo acceder a la lectura contextual en el escritorio. El reproductor conserva su estado y la captura permanece en el editor. El teléfono sigue funcionando sin permiso de Internet.
 
-**Prueba pendiente en teléfono físico.** Comparte un fragmento, inicia la escucha en español y di «Explícame esto» durante la reproducción. Comprueba que se muestra la indicación de escritorio, que el reproductor sigue donde estaba y que la cita continúa disponible para guardarla. Repite con «Leer notas».
+### Comprobar la voz en un teléfono
+
+1. Abre VCFR, selecciona **Español (incluido en VCFR)**, toca **Activar micrófono mientras VCFR está abierto** y concede permiso para usar el micrófono. Espera a que aparezca **Escuchando en español**. En el primer uso la app prepara el modelo.
+2. Di **«ayuda»**. Debe aparecer la lista de órdenes incluso sin un reproductor abierto. Puedes repetir esta prueba en modo avión para comprobar que el audio se procesa en el teléfono.
+3. Para probar el control multimedia, reproduce audio en una app que ofrezca una sesión multimedia, concede a VCFR el acceso a notificaciones y selecciona el reproductor. Di **«pausa»** y luego **«continúa»**. Comprueba ambos cambios en el reproductor.
+4. Elige una nota Markdown de prueba. Di **«dicta una nota»**, espera el aviso y di una frase. Abre la nota y comprueba que la frase aparece una sola vez.
+5. Envía VCFR al fondo mientras escucha. Al regresar, comprueba que el micrófono requiere otra activación.
+
+Si «ayuda» falla, anota la opción de idioma y el mensaje que aparece junto al micrófono o bajo la lista de órdenes. Comprueba el permiso de micrófono de VCFR en los ajustes de la aplicación. Si falla una de las voces del sistema, repite con **Español (incluido en VCFR)**.
+
+**Prueba de lectura contextual en teléfono físico.** Comparte un fragmento, inicia la escucha en español y di «Explícame esto» durante la reproducción. Comprueba que se muestra la indicación de escritorio, que el reproductor sigue donde estaba y que la cita continúa disponible para guardarla. Repite con «Leer notas».
 
 ## Alcance deliberado
 
-Esta app móvil **todavía no transcribe por sí sola archivos de video ni extrae el audio interno de YouTube u otros reproductores**. El primer alcance móvil se centra en texto compartido, dictado y control de sesiones multimedia. La transcripción de archivos con Whisper local, marcas de tiempo y notas enlazadas queda como siguiente fase, después de elegir y probar un motor Android local que pueda compilarse desde sus fuentes en F-Droid. En equipos sin reconocimiento de voz integrado y local, las funciones escritas y los botones multimedia siguen disponibles.
+Esta app móvil **todavía no transcribe por sí sola archivos de video ni extrae el audio interno de YouTube u otros reproductores**. El primer alcance móvil se centra en texto compartido, dictado y control de sesiones multimedia. La transcripción de archivos con Whisper local, marcas de tiempo y notas enlazadas queda como siguiente fase, después de elegir y probar un motor Android local que pueda compilarse desde sus fuentes en F-Droid. En equipos sin servicio de voz local de Android puedes usar el modelo español incluido, las funciones escritas y los botones multimedia.
 
 Tampoco ofrece acceso universal a la pantalla, automatización por accesibilidad ni ejecución en segundo plano. El contenido compartido y el archivo de nota se procesan solo cuando la persona realiza la acción.
 
 ## Privacidad y permisos
 
 - La app no declara `INTERNET`, no integra analítica ni SDKs de anuncios o servicios propietarios.
-- `RECORD_AUDIO`: solo se solicita al activar el botón de escucha. El código usa el servicio de reconocimiento local de Android, no el reconocedor genérico que puede transmitir audio.
+- `RECORD_AUDIO`: solo se solicita al activar el botón de escucha. El modelo español incluido recibe el audio en el propio teléfono. Para los idiomas del sistema VCFR usa el servicio de reconocimiento local de Android.
 - Acceso a notificaciones: opcional y lo requiere Android para permitir consultar las sesiones de medios activas.
 - El acceso a la nota se concede al elegir el archivo en el selector del sistema; VCFR no recorre ni indexa el almacenamiento.
 
-El reconocimiento local del sistema debe estar disponible y tener descargados los idiomas elegidos en el dispositivo. Android ofrece `SpeechRecognizer.createOnDeviceSpeechRecognizer` desde API 31. La app comprueba esta capacidad y deja desactivado el micrófono si falta.
+Las opciones del sistema usan `SpeechRecognizer.createOnDeviceSpeechRecognizer` (API 31). Cuando falta el servicio local, el selector permite volver al español incluido.
 
 ## Compilar y probar
 
@@ -47,17 +57,35 @@ gradle assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Prueba de la lógica sin dependencias de Android (analizador de órdenes y bloque de captura Markdown):
+Gradle descarga y verifica el ZIP del modelo al compilar. Si ya tienes el ZIP de escritorio, puedes reutilizarlo con el comando siguiente desde `android/`.
+
+```bash
+gradle assembleDebug -PvcfrSpanishModelZip="/ruta/vosk-model-small-es-0.42.zip"
+```
+
+Para probar el analizador y la escritura Markdown desde ese mismo directorio, ejecuta
 
 ```bash
 ./tools/test-command-parser.sh
 ```
 
+La prueba acústica usa eSpeak NG, FFmpeg, un JDK y el paquete Python `vosk`. Con el modelo descomprimido en el equipo, ejecuta desde `android/`
+
+```bash
+python3 tools/test-spanish-speech.py "/ruta/vosk-model-small-es-0.42"
+```
+
+El ensayo usa la gramática y el analizador de la app sobre ocho órdenes sintetizadas y una frase ajena al catálogo. La captura por micrófono se comprueba con la prueba en teléfono descrita arriba.
+
 No se incluye un Gradle Wrapper binario; se evita añadir un JAR de herramienta generado al repositorio. F-Droid debe construir desde el código fuente con su entorno mantenido.
+
+## Reutilizar el reconocimiento en MarginOCR
+
+El adaptador Android [OfflineSpanishSpeech](app/src/main/java/org/vcfr/android/OfflineSpanishSpeech.java) entrega frases al terminar la intervención. MarginOCR podría usarlo para dictar una corrección mientras se revisa una cita. Para integrarlo, reutiliza el empaquetado del modelo y los avisos de terceros, solicita el micrófono al activar el dictado y libera el reconocimiento al salir de la pantalla. La transcripción debe llegar al editor para revisión antes de modificar la cita. El [analizador de órdenes](app/src/main/java/org/vcfr/android/CommandParser.java) contiene acciones propias de VCFR.
 
 ## F-Droid
 
-La licencia del proyecto es MIT. El módulo no incorpora bibliotecas Android externas; usa el SDK de Android y el plugin de Gradle como herramientas de compilación. No hay dependencias que descargar durante la ejecución ni servicios de red requeridos.
+El código de VCFR usa MIT. El APK incorpora el motor Vosk, el modelo español y JNA para cargar las bibliotecas nativas. La compilación para F-Droid deberá revisar el origen de esas bibliotecas nativas y del modelo. Consulta los [avisos de terceros](../THIRD-PARTY-NOTICES.md).
 
 El archivo [`fdroid/org.vcfr.android.yml.example`](fdroid/org.vcfr.android.yml.example) es una plantilla. Antes de solicitar inclusión, publica una versión revisada en un tag, reemplaza el marcador `commit` de la plantilla por el SHA completo de ese tag y crea la propuesta de metadatos en `fdroiddata`. La inclusión no es automática: F-Droid revisa licencia, fuentes, dependencias, privacidad y compilación reproducible.
 

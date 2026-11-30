@@ -6,7 +6,9 @@ El EPUB de demostración `demo-vault/01-Libros/Don Quijote/Don Quijote - Gutenbe
 
 ## Vosk
 
-VCFR puede usar Vosk para reconocimiento local de voz. Vosk se distribuye bajo Apache License 2.0. El modelo de idioma español se descarga por separado y puede tener sus propios términos; revisa la licencia que acompaña al modelo elegido.
+El APK para Android incorpora Vosk Android 0.3.75 de Alpha Cephei y el modelo acústico español `vosk-model-small-es-0.42`. Ambos usan Apache License 2.0. La aplicación de escritorio permite instalar los modelos por separado. El catálogo de Alpha Cephei identifica la licencia de cada uno. [Licencia del motor](https://github.com/alphacep/vosk-api/blob/master/COPYING) · [Modelos y licencias](https://alphacephei.com/vosk/models).
+
+Vosk para Android utiliza Java Native Access (JNA) 5.18.1 para cargar código nativo. El código propio de JNA se ofrece bajo Apache-2.0 o LGPL-2.1-or-later. Los componentes de terceros conservan las licencias indicadas en su aviso. [Licencia de JNA](https://github.com/java-native-access/jna/blob/master/LICENSE) · [Avisos de JNA](https://github.com/java-native-access/jna/blob/master/NOTICE).
 
 ## eSpeak NG
 

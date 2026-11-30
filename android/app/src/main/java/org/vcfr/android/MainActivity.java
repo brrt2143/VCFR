@@ -59,9 +59,9 @@ public final class MainActivity extends Activity {
     private static final String STATE_SOURCE = "draft-source";
     private static final String[] NOTE_MIME_TYPES = {"text/markdown", "text/plain"};
     private static final String NOTE_URI_KEY = "note-uri";
-    private static final String LANG_KEY = "speech-language";
-    private static final String[] LANGUAGES = {"es-ES", "en-US", "fr-FR", "pt-BR"};
-    private static final String[] LANGUAGE_LABELS = {"Español", "English", "Français", "Português"};
+    private static final String LANG_KEY = "speech-recognition-choice";
+    private static final String[] LANGUAGES = {"es", "es-MX", "es-ES", "en-US", "fr-FR", "pt-BR"};
+    private static final String[] LANGUAGE_LABELS = {"Español (incluido en VCFR)", "Español de México (Android)", "Español de España (Android)", "English", "Français", "Português"};
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -77,6 +77,8 @@ public final class MainActivity extends Activity {
     private Button listenButton;
     private MediaController selectedSession;
     private SpeechRecognizer recognizer;
+    private OfflineSpanishSpeech spanishSpeech;
+    private boolean visible;
     private boolean listening;
     private boolean dictating;
     private boolean saveAfterPick;
@@ -174,11 +176,14 @@ public final class MainActivity extends Activity {
         ArrayAdapter<String> languageAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, LANGUAGE_LABELS);
         languageAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         languagePicker.setAdapter(languageAdapter);
-        String lang = preferences.getString(LANG_KEY, "es-ES");
+        String lang = speechLanguage();
         for (int i = 0; i < LANGUAGES.length; i++) if (LANGUAGES[i].equals(lang)) languagePicker.setSelection(i);
         languagePicker.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
-                if (position >= 0 && position < LANGUAGES.length) preferences.edit().putString(LANG_KEY, LANGUAGES[position]).apply();
+                if (position < 0 || position >= LANGUAGES.length || LANGUAGES[position].equals(speechLanguage())) return;
+                if (listening) stopListening();
+                preferences.edit().putString(LANG_KEY, LANGUAGES[position]).apply();
+                updateSpeechAvailability();
             }
             @Override public void onNothingSelected(android.widget.AdapterView<?> parent) { }
         });
@@ -501,6 +506,12 @@ public final class MainActivity extends Activity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        visible = true;
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         refreshSessions();
@@ -575,10 +586,18 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private String speechLanguage() {
+        String previous = preferences.getString("speech-language", "es");
+        return preferences.getString(LANG_KEY, previous.startsWith("es") ? "es" : previous);
+    }
+
     private void updateSpeechAvailability() {
         if (speechAvailability == null) return;
-        if (android.os.Build.VERSION.SDK_INT < 31 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) {
-            speechAvailability.setText("Este dispositivo no ofrece reconocimiento de voz local. Puedes usar los controles y escribir notas.");
+        if ("es".equals(speechLanguage())) {
+            speechAvailability.setText("Modelo español incluido en VCFR. Funciona sin red ni paquetes de voz de Android.");
+            listenButton.setEnabled(true);
+        } else if (!hasNativeSpeech()) {
+            speechAvailability.setText("Android no ofrece reconocimiento local para esta opción. Puedes elegir Español (incluido en VCFR).");
             if (listenButton != null) listenButton.setEnabled(false);
         } else {
             speechAvailability.setText("Reconocimiento integrado del dispositivo; VCFR pide permiso de micrófono al activarlo.");
@@ -586,60 +605,114 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private boolean hasNativeSpeech() {
+        return android.os.Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(this);
+    }
+
     private void toggleListening() {
         if (listening) { stopListening(); return; }
-        if (android.os.Build.VERSION.SDK_INT < 31 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(this)) { updateSpeechAvailability(); return; }
+        if (!visible) return;
+        boolean bundledSpanish = "es".equals(speechLanguage());
+        if (!bundledSpanish && !hasNativeSpeech()) { updateSpeechAvailability(); return; }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQUEST_AUDIO);
             return;
         }
         listening = true;
         listenButton.setText("Desactivar micrófono");
-        if (recognizer == null) {
-            recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(this);
-            recognizer.setRecognitionListener(new RecognitionListener() {
-                @Override public void onReadyForSpeech(Bundle params) { status.setText("Escuchando solo mientras VCFR está visible…"); }
-                @Override public void onBeginningOfSpeech() { }
-                @Override public void onRmsChanged(float rmsdB) { }
-                @Override public void onBufferReceived(byte[] buffer) { }
-                @Override public void onEndOfSpeech() { }
-                @Override public void onError(int error) {
-                    if (!listening) return;
-                    if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT || error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) {
-                        handler.postDelayed(MainActivity.this::startRecognition, 450);
-                    } else {
-                        status.setText("El reconocimiento local se detuvo (" + error + "). Actívalo de nuevo para continuar.");
-                        stopListening();
-                    }
+        if (bundledSpanish) {
+            speechAvailability.setText("Preparando el reconocimiento local en español…");
+            spanishSpeech = new OfflineSpanishSpeech(this, new OfflineSpanishSpeech.Listener() {
+                @Override public void onReady() { speechAvailability.setText("Escuchando en español. Prueba diciendo «ayuda»."); }
+                @Override public void onPhrase(String phrase) { handleSpeech(phrase); }
+                @Override public boolean isDictating() { return dictating; }
+                @Override public void onFailure(String message) {
+                    stopListening();
+                    status.setText(message);
                 }
-                @Override public void onResults(Bundle results) {
-                    ArrayList<String> phrases = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-                    if (phrases != null && !phrases.isEmpty()) handleSpeech(phrases.get(0));
-                    if (listening) handler.postDelayed(MainActivity.this::startRecognition, 450);
-                }
-                @Override public void onPartialResults(Bundle partialResults) { }
-                @Override public void onEvent(int eventType, Bundle params) { }
             });
+            spanishSpeech.start();
+            return;
         }
+        final SpeechRecognizer session;
+        try {
+            session = SpeechRecognizer.createOnDeviceSpeechRecognizer(this);
+        } catch (RuntimeException unavailable) {
+            stopListening();
+            status.setText("Android no pudo abrir el reconocedor local. Comprueba el servicio de voz sin conexión.");
+            return;
+        }
+        recognizer = session;
+        speechAvailability.setText("Abriendo el micrófono…");
+        session.setRecognitionListener(new RecognitionListener() {
+            @Override public void onReadyForSpeech(Bundle params) {
+                if (recognizer == session) speechAvailability.setText("Escuchando en " + speechLanguage() + "…");
+            }
+            @Override public void onBeginningOfSpeech() { }
+            @Override public void onRmsChanged(float rmsdB) { }
+            @Override public void onBufferReceived(byte[] buffer) { }
+            @Override public void onEndOfSpeech() { }
+            @Override public void onError(int error) {
+                if (recognizer != session) return;
+                if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
+                    status.setText("No se distinguió la frase. Prueba diciendo «ayuda».");
+                    handler.postDelayed(MainActivity.this::startRecognition, 450);
+                    return;
+                }
+                stopListening();
+                String reason;
+                switch (error) {
+                    case SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE:
+                        reason = "Descarga el paquete de voz sin conexión para " + speechLanguage() + " o selecciona un idioma instalado.";
+                        break;
+                    case SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED:
+                        reason = "El reconocedor local no admite " + speechLanguage() + ". Selecciona otra variante de idioma.";
+                        break;
+                    case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
+                        reason = "Concede el permiso de micrófono a VCFR en los ajustes de Android.";
+                        break;
+                    case SpeechRecognizer.ERROR_RECOGNIZER_BUSY:
+                    case SpeechRecognizer.ERROR_AUDIO:
+                        reason = "Comprueba el acceso al micrófono y cierra otras aplicaciones que lo estén usando.";
+                        break;
+                    default:
+                        reason = "Comprueba el servicio de voz sin conexión y vuelve a activar el micrófono.";
+                }
+                status.setText("Error de voz " + error + ". " + reason);
+            }
+            @Override public void onResults(Bundle results) {
+                if (recognizer != session) return;
+                List<String> phrases = results == null ? null : results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                String phrase = CommandParser.selectHypothesis(phrases, speechLanguage(), dictating);
+                if (!phrase.isEmpty()) handleSpeech(phrase);
+                else status.setText("El reconocedor no devolvió texto. Prueba diciendo «ayuda».");
+                if (recognizer == session) handler.postDelayed(MainActivity.this::startRecognition, 450);
+            }
+            @Override public void onPartialResults(Bundle partialResults) { }
+            @Override public void onEvent(int eventType, Bundle params) { }
+        });
         startRecognition();
     }
 
     private void startRecognition() {
         if (!listening || recognizer == null || isFinishing()) return;
-        String language = preferences.getString(LANG_KEY, "es-ES");
+        String language = speechLanguage();
         Intent request = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         request.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         request.putExtra(RecognizerIntent.EXTRA_LANGUAGE, language);
         request.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
         request.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3);
         try { recognizer.startListening(request); }
-        catch (IllegalStateException error) { handler.postDelayed(this::startRecognition, 700); }
+        catch (RuntimeException unavailable) {
+            stopListening();
+            status.setText("El servicio de voz local no pudo iniciar la escucha. Comprueba el permiso del micrófono y el idioma instalado.");
+        }
     }
 
     private void handleSpeech(String phrase) {
-        String language = preferences.getString(LANG_KEY, "es-ES");
+        String language = speechLanguage();
         String command = CommandParser.parse(phrase, language);
-        if (dictating && "unknown".equals(command)) {
+        if (dictating) {
             dictating = false;
             saveNote(phrase);
             return;
@@ -671,7 +744,16 @@ public final class MainActivity extends Activity {
         listening = false;
         dictating = false;
         handler.removeCallbacksAndMessages(null);
-        if (recognizer != null) recognizer.cancel();
+        if (spanishSpeech != null) {
+            spanishSpeech.close();
+            spanishSpeech = null;
+        }
+        if (recognizer != null) {
+            SpeechRecognizer previous = recognizer;
+            recognizer = null;
+            previous.destroy();
+        }
+        updateSpeechAvailability();
         if (listenButton != null) listenButton.setText("Activar micrófono mientras VCFR está abierto");
         if (status != null) status.setText("Micrófono apagado.");
     }
@@ -685,14 +767,14 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void onStop() {
-        stopListening();
+        visible = false;
+        if (listening) stopListening();
         super.onStop();
     }
 
     @Override
     protected void onDestroy() {
         stopListening();
-        if (recognizer != null) { recognizer.destroy(); recognizer = null; }
         io.shutdown();
         super.onDestroy();
     }

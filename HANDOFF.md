@@ -10,4 +10,8 @@ Con el entorno Android disponible, usa la versión de Gradle y del JDK que figur
 
 El encargo original mantiene la campaña, las ramas programadas y GitHub fuera del alcance de estas comprobaciones.
 
-La compilación ya pasó. El APK de depuración está en `.cache/validacion-android/VCFR-0.1.0-debug.apk`. Para la tarea teléfono, desde esta copia de trabajo ejecuta `adb devices -l`. Con el teléfono autorizado, ejecuta `adb install -r .cache/validacion-android/VCFR-0.1.0-debug.apk`. Si ya existe una versión con otra firma, detente antes de eliminarla para conservar sus datos. Registra el resultado de compartir texto, guardar la nota y emitir una orden contextual.
+El Redmi ya abrió la versión inicial. El usuario confirmó los controles táctiles y observó que ninguna orden de voz funcionaba. La corrección Android 0.1.1 incorpora Vosk y el modelo español en el APK. Desde esta copia instala la actualización sobre la anterior con `adb -s 0273ab860404 install -r .cache/validacion-android/VCFR-0.1.1-debug.apk`. Si Android indica una incompatibilidad de firma, conserva la instalación y sus datos mientras se comprueba el certificado.
+
+En el Redmi selecciona **Español (incluido en VCFR)**, activa el micrófono, espera **Escuchando en español** y di **«ayuda»**. La aparición de la lista de órdenes comprueba la escucha sin depender del acceso a sesiones multimedia. Continúa con el [recorrido de voz, dictado y captura](android/README.md#comprobar-la-voz-en-un-teléfono). Anota por separado el resultado físico y el mensaje exacto de cualquier fallo.
+
+La guía Android también identifica qué partes puede reutilizar MarginOCR. La prueba acústica opcional está en `android/tools/test-spanish-speech.py`.

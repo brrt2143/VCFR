@@ -1,0 +1,16 @@
+Vosk Android 0.3.75 (Alpha Cephei), Kaldi and OpenFst use Apache License 2.0.
+https://github.com/alphacep/vosk-api
+https://github.com/alphacep/kaldi
+https://www.openfst.org/
+
+vosk-model-small-es-0.42 uses Apache License 2.0.
+The upstream copyright and model description are in assets/model-es/README.
+https://alphacephei.com/vosk/models
+
+Java Native Access 5.18.1 is used under Apache License 2.0.
+JNA-NOTICE.txt includes the notice for libffi.
+https://github.com/java-native-access/jna
+
+OpenBLAS and LAPACK notices are included alongside this file.
+https://github.com/OpenMathLib/OpenBLAS
+https://github.com/Reference-LAPACK/lapack

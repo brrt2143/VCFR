@@ -15,7 +15,7 @@
     "id": "suite",
     "criterio": "Pruebas Python y pruebas Java del compañero",
     "estado": "verificada",
-    "evidencia": "71 pruebas Python; analizador de comandos y 13 comprobaciones de escritura Android"
+    "evidencia": "71 pruebas Python, pruebas Java del analizador y del escritor, ocho órdenes reconocidas y un control negativo con voz sintetizada y el modelo español real."
   },
   {
     "id": "calibre",
@@ -39,13 +39,13 @@
     "id": "apk",
     "criterio": "Compilar APK debug de esta rama",
     "estado": "verificada",
-    "evidencia": "assembleDebug exitoso, 31 tareas; apksigner verificó v2 con un firmante. SHA-256 00d4927489b8304b1f9a7034afbb6eb8bb36b49494362770202b254e076f03a1"
+    "evidencia": "0.1.1 (código 2), firma v2 con el mismo certificado que 0.1.0. Modelo español incluido y contrastado con su ZIP. SHA-256 b125b5aeb6e87bae57966afe5c6f60b9cd4ca83c3fa9bc9c3ee6c98b06017d17."
   },
   {
     "id": "telefono",
     "criterio": "Captura y comandos en teléfono Android",
-    "estado": "bloqueada",
-    "evidencia": "APK disponible. El Redmi aparece por USB; ADB indica no permissions antes de instalar. Pendiente acceso del usuario al dispositivo y confirmación de la instalación."
+    "estado": "parcial",
+    "evidencia": "El usuario confirma los controles táctiles en el Redmi. La versión inicial no reconoció ninguna orden hablada. Pendientes voz, texto compartido y guardado en el teléfono con el APK corregido."
   },
   {
     "id": "openrouter",

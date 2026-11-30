@@ -22,6 +22,24 @@ public final class CommandParserTest {
             }
         }
         check("unknown".equals(CommandParser.parse("Dijo explícame esto ayer", "es")), "Exact match only");
+        String grammar = CommandParser.spanishGrammar();
+        check(grammar.startsWith("[\"") && grammar.endsWith("\"[unk]\"]"), "JSON grammar with unknown token");
+        java.util.List<String> grammarPhrases = java.util.Arrays.asList(
+                grammar.substring(2, grammar.length() - 2).split("\",\""));
+        check(grammarPhrases.contains("continúa"), "model vocabulary preserves accents");
+        for (String phrase : grammarPhrases) {
+            check("[unk]".equals(phrase) || !"unknown".equals(CommandParser.parse(phrase, "es")),
+                    "grammar phrase is actionable: " + phrase);
+        }
+        for (String phrase : new String[]{"pausa", "sigue leyendo", "siguiente", "frase anterior",
+                "guardar nota", "dicta una nota", "ayuda", "explícame esto", "leer notas al final del párrafo"}) {
+            check(grammarPhrases.contains(phrase), "grammar covers " + phrase);
+        }
+        java.util.List<String> alternatives = java.util.Arrays.asList("la pausa", "pausa", "ayuda");
+        check("pausa".equals(CommandParser.selectHypothesis(alternatives, "es-MX", false)), "highest ranked exact command");
+        check("la pausa".equals(CommandParser.selectHypothesis(alternatives, "es-MX", true)), "dictation preserves best transcript");
+        check("".equals(CommandParser.selectHypothesis(null, "es-MX", false)), "missing recognition results");
+        check("texto".equals(CommandParser.selectHypothesis(java.util.Arrays.asList(null, " ", "texto"), "es", false)), "unmatched nonempty transcript");
         System.out.println("Android command parser: existing and contextual command checks passed");
     }
 

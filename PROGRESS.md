@@ -53,3 +53,13 @@ Con el SDK instalado por el usuario, se corrigió un conflicto de rutas de prefe
 La siguiente comprobación Android es física. El daemon ADB arrancó y `devices -l` devolvió una lista vacía. No se instaló el APK en ningún teléfono. Las demás validaciones abiertas están en BLOCKERS.md.
 
 El ensayo físico alcanzó la detección USB del Redmi (2717:ff48). La terminal reportó «no permissions». Se verificó la regla Xiaomi de android-udev, el grupo adbusers y la etiqueta uaccess. La instalación aún espera acceso USB y, si Android la solicita, autorización de depuración.
+
+### Voz en el Redmi y APK 0.1.1
+
+El usuario probó la versión inicial en el Redmi. Los controles táctiles respondieron y ninguna orden de voz funcionó. La app dependía del reconocedor local del sistema y ocultaba su error al cerrar el micrófono. Ante «ayuda», el usuario no observó ningún cambio en la pantalla de esa versión. El diagnóstico exacto del proveedor del teléfono sigue sin confirmarse.
+
+La actualización incorpora el modelo español Vosk, selecciona un vocabulario de órdenes y cambia a dictado libre para guardar la siguiente frase. Las variantes nativas siguen disponibles. La guía Android documenta la reutilización del adaptador, el empaquetado y la prueba acústica para MarginOCR.
+
+Se verificaron 71 pruebas Python y las pruebas Java. Con el modelo real y voz sintetizada, el analizador identificó ocho órdenes y rechazó una frase ajena. Gradle compiló el APK 0.1.1. El manifiesto pide micrófono, el modelo empaquetado coincide con el ZIP original y el certificado coincide con el de la versión anterior. El APK y su SHA-256 figuran en HANDOFF.md y TASKS.json, respectivamente.
+
+ADB no enumeró dispositivos en esta sesión. Sigue pendiente instalar la actualización en el Redmi y pronunciar «ayuda» ante su micrófono.
