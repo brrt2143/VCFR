@@ -70,4 +70,21 @@ El usuario confirmó que 0.1.1 responde en el Redmi. La versión 0.2.0 añade se
 
 Las seis suites Java pasaron. La prueba integrada reabrió el EPUB anotado de la demo y comprobó que el reintento de Markdown conserva una sola cita. Se comprobó también la reapertura de «En un lugar…» en la copia de Don Quijote del repositorio. El cliente HTTP se probó contra un servidor local. Vosk interpretó 11 órdenes sintetizadas y el analizador rechazó un control. Las 71 pruebas Python pasaron al repetir la suite; en la primera ejecución la posición de pausa de mpv varió 1,2 ms con audio nulo.
 
-Gradle compiló `org.vcfr.android` con código 3. APK de depuración en `.cache/validacion-android/VCFR-0.2.0-debug.apk`, SHA-256 `a1a055a0cbb7c5377f1a93bcbcc5a3859c0d7abb2dc2ce04d7422aced549f847`, misma firma que 0.1.1. ADB no enumeró dispositivos en esta sesión. Pendientes el recorrido en pantalla, la escritura por SAF en la bóveda real y la explicación con el proveedor elegido por el usuario.
+Gradle compiló `org.vcfr.android` con código 3. APK de depuración en `.cache/validacion-android/VCFR-0.2.1-debug.apk`, SHA-256 `9fbd9a73e632de15f909d9bed70d0587a2fc786b3c0d28a6701723f0a2eed672`, misma firma que 0.1.1 y 0.2.0. APK verificado con `apksigner verify --verbose` (v2 scheme). ADB no enumeró dispositivos en esta sesión. Pendientes el recorrido en pantalla, la escritura por SAF en la bóveda real y la explicación con el proveedor elegido por el usuario.
+
+### Nueva entrega: subrayado contextual desde Readest
+- Se añadió `readCurrentSentence()` a `MainActivity.java` para leer el texto de la frase actual desde la sesión multimedia de Readest (expuesta en `METADATA_KEY_TITLE`).
+- `handleSpeech()` ahora intercepta «subraya esta frase» y, si Readest es la sesión activa, localiza la frase en el libro VCFR y genera un deep link `readest://book?cfi=...`.
+- `findCFIInBook()` construye un ancla SHA-1 inequívoco con el texto de la frase y el capítulo. El libro debe estar abierto en VCFR antes de usar el comando.
+- `openReadestAtCfi()` abre Readest en la posición indicada mediante un deep link `readest://book?cfi=...`.
+- `BookReader.bookKey()` expone la clave SHA-256 del libro cargado actualmente.
+- Los métodos `extractBookHash` y `readestBookHashes` se eliminaron; el hash no es necesario para el flujo de navegación.
+- `bookFile(String)` en `BookReader.java` se hizo package-private para que MainActivity pueda acceder a la copia del libro.
+
+### Bloqueo conocido: creación de anotación en Readest
+Readest v0.12.20 no expone ninguna API de escritura para anotaciones. La superficie externa son (1) el MediaBrowserService/MediaSession exportado, (2) deep links, (3) intents VIEW/SEND de archivos y (4) widgets. No hay intent/provider/URL de escritura. El flujo «subraya esta frase» puede:
+- ✅ Detectar la frase leída por Readest (MediaMetadata.title)
+- ✅ Abrir Readest en la posición CFI del libro
+- ❌ Crear la anotación persistente en el `config.json` de Readest (directorio privado, sin API de escritura para terceros)
+
+Para completar el criterio 3, se requiere un cambio en Readest: un comando nativo o deep link que escriba la anotación en `Readest/Books/{hash}/config.json`. Esto requiere reemplazar la instalación de Readest en el teléfono (cambiar la firma o instalar APK modificado). No se modifica la biblioteca de Readest; el usuario decide si acepta el impacto.

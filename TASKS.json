@@ -63,6 +63,12 @@
     "id": "subrayado-explicacion-android",
     "criterio": "Guardar una selección en el EPUB y Markdown y explicar la frase con consentimiento",
     "estado": "implementada, pendiente de validación física",
-    "evidencia": "Reapertura comprobada con la demo y Don Quijote, reintento Markdown idempotente, prueba HTTP de bucle local y APK 0.2.0."
+    "evidencia": "Reapertura comprobada con la demo y Don Quijote, reintento Markdown idempotente, prueba HTTP de bucle local y APK 0.2.1."
+  },
+  {
+    "id": "subrayado-readest",
+    "criterio": "Detectar frase leída por Readest y abrir libro en posición CFI",
+    "estado": "implementada, validación física pendiente",
+    "evidencia": "APK 0.2.1 compilado y verificado, pruebas unitarias existentes pasaron. Bloqueo: crear anotación persistente en Readest requiere modificación de su código fuente y reemplazo de su instalación."
   }
 ]

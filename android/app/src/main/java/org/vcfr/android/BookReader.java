@@ -101,7 +101,7 @@ final class BookReader {
         return b;
     }
 
-    private File bookFile(String key) { return new File(new File(shelf, key), "book.epub"); }
+    File bookFile(String key) { return new File(new File(shelf, key), "book.epub"); }
 
     private void pick(boolean output) {
         if (busy) { host.status("Espera a que termine la operación del libro."); return; }
@@ -438,4 +438,7 @@ final class BookReader {
     }
 
     void close() { closed = true; }
+
+    /** Devuelve la clave (SHA-256) del libro cargado actualmente. */
+    String bookKey() { return id; }
 }

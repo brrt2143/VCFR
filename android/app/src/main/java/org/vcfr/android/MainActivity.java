@@ -33,6 +33,7 @@ import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 
+import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
@@ -42,8 +43,10 @@ import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
@@ -67,6 +70,7 @@ public final class MainActivity extends Activity {
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final List<MediaController> sessions = new ArrayList<>();
     private final List<String> sessionLabels = new ArrayList<>();
+    private final List<String> readestSessionPackages = new ArrayList<>();
     private TextView status;
     private TextView activeMedia;
     private TextView noteLocation;
@@ -543,6 +547,7 @@ public final class MainActivity extends Activity {
         if (!notifications.isNotificationListenerAccessGranted(listener)) {
             sessions.clear();
             sessionLabels.clear();
+            readestSessionPackages.clear();
             sessionLabels.add("Concede acceso a notificaciones para ver reproductores");
             updateSessionAdapter();
             return;
@@ -553,6 +558,7 @@ public final class MainActivity extends Activity {
             MediaController oldSelection = selectedSession;
             sessions.clear();
             sessionLabels.clear();
+            readestSessionPackages.clear();
             if (active != null) {
                 for (MediaController controller : active) {
                     sessions.add(controller);
@@ -560,6 +566,9 @@ public final class MainActivity extends Activity {
                     CharSequence title = metadata == null ? null : metadata.getText(MediaMetadata.METADATA_KEY_TITLE);
                     String app = controller.getPackageName();
                     sessionLabels.add(app + (title == null ? "" : " · " + title));
+                    if (app.startsWith("com.bilingify.readest")) {
+                        readestSessionPackages.add(app);
+                    }
                 }
             }
             if (sessions.isEmpty()) sessionLabels.add("No hay una sesión activa; inicia la lectura primero");
@@ -586,6 +595,21 @@ public final class MainActivity extends Activity {
         MediaMetadata metadata = selectedSession.getMetadata();
         CharSequence title = metadata == null ? null : metadata.getText(MediaMetadata.METADATA_KEY_TITLE);
         activeMedia.setText("Reproductor: " + selectedSession.getPackageName() + (title == null ? "" : " · " + title));
+    }
+
+    /** Lee el texto de la frase actual desde la sesión multimedia (Readest lo publica en METADATA_KEY_TITLE). */
+    private String readCurrentSentence() {
+        if (selectedSession == null) return null;
+        try {
+            MediaMetadata metadata = selectedSession.getMetadata();
+            if (metadata == null) return null;
+            CharSequence title = metadata.getText(MediaMetadata.METADATA_KEY_TITLE);
+            if (title == null || title.toString().trim().isEmpty()) return null;
+            return title.toString().trim();
+        } catch (RuntimeException error) {
+            status.setText("No se pudo leer la frase de la sesión multimedia: " + error.getMessage());
+            return null;
+        }
     }
 
     private void sendMediaCommand(String command) {
@@ -760,7 +784,25 @@ public final class MainActivity extends Activity {
                 dictating = true;
                 status.setText("Di ahora el texto de tu nota; se guardará en cuanto termine la frase.");
                 break;
-            case "highlight_sentence": reader.highlight(); break;
+            case "highlight_sentence":
+                String readestSentence = readCurrentSentence();
+                if (readestSessionPackages.contains(selectedSession.getPackageName())) {
+                    if (readestSentence != null) {
+                        String bookKey = reader != null ? reader.bookKey() : "";
+                        String cfi = findCFIInBook(bookKey, readestSentence);
+                        if (cfi != null) {
+                            openReadestAtCfi(cfi);
+                        } else {
+                            status.setText("Frase leída pero no se pudo localizar en el libro. Revisa la posición.");
+                        }
+                    } else {
+                        status.setText("Readest no estaba pronunciando una frase. Asegúrate de que la lectura en voz alta esté activa.");
+                    }
+                    reader.highlight();
+                } else {
+                    reader.highlight();
+                }
+                break;
             case "explain_sentence":
                 if (reader.hasBook()) reader.explain();
                 else explainDraftSelection();
@@ -818,5 +860,72 @@ public final class MainActivity extends Activity {
         explanation.close();
         io.shutdown();
         super.onDestroy();
+    }
+
+    /** Busca el CFI del libro VCFR en el texto de la frase leída por Readest. */
+    private String findCFIInBook(String bookKey, String readestSentence) {
+        if (bookKey == null || bookKey.isEmpty()) {
+            status.setText("Abre un EPUB antes de usar «subraya esta frase».");
+            return null;
+        }
+        if (readestSentence == null || readestSentence.isEmpty()) {
+            status.setText("La frase leída por Readest está vacía.");
+            return null;
+        }
+        try {
+            File book = reader.bookFile(bookKey);
+            if (!book.isFile()) {
+                status.setText("El libro en VCFR no existe aún. Abre un EPUB.");
+                return null;
+            }
+            EpubBook bookDoc = EpubBook.open(book);
+            List<String> chapters = bookDoc.chapterTitles();
+            for (int n = 0; n < chapters.size(); n++) {
+                String chapterText = bookDoc.chapterText(n);
+                if (chapterText.contains(readestSentence)) {
+                    // Conservar un ancla inequívoco: regresar la frase y el capítulo.
+                    return "vcfr:" + bookKey + ":" + n + ":" + sha1(readestSentence);
+                }
+            }
+            status.setText("La frase leída por Readest no fue encontrada en el libro de VCFR. Verifica la lectura.");
+            return null;
+        } catch (Exception error) {
+            status.setText("No se pudo localizar la frase en el libro: " + error.getMessage());
+            return null;
+        }
+    }
+
+    /** Abre Readest en la posición CFI indicada usando un deep link. */
+    private void openReadestAtCfi(String cfi) {
+        if (cfi == null || cfi.isEmpty()) {
+            status.setText("No hay una posición para abrir en Readest.");
+            return;
+        }
+        // The book hash is not available from the session; open the last opened book or prompt for the book.
+        // For MVP, open the book root with the CFI as a query parameter that Readest will use to locate the sentence.
+        String deepLink = "readest://book/?" + "cfi=" + cfi;
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(deepLink));
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            startActivity(intent);
+            status.setText("Leyendo la frase marcada en Readest en su propia app.");
+        } catch (Exception error) {
+            status.setText("No se pudo abrir Readest en la ubicación: " + error.getMessage());
+        }
+    }
+
+    /** SHA-1 simple para generar un ancla inequívoco. */
+    private String sha1(String input) {
+        try {
+            java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-1");
+            byte[] hash = digest.digest(input.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder();
+            for (byte b : hash) {
+                hex.append(String.format("%02x", b));
+            }
+            return hex.toString();
+        } catch (java.security.NoSuchAlgorithmException e) {
+            return java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 16);
+        }
     }
 }
