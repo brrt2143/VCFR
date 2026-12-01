@@ -612,6 +612,12 @@ public final class MainActivity extends Activity {
         }
     }
 
+    /** Lee la frase actual de la sesión multimedia solo si es Readest; vacío en otro caso. */
+    private String readestSentenceIfReadest(boolean isReadest) {
+        if (!isReadest) return null;
+        return readCurrentSentence();
+    }
+
     private void sendMediaCommand(String command) {
         if (selectedSession == null) { status.setText("No hay un reproductor disponible; comprueba los permisos y actualiza la lista."); return; }
         MediaController.TransportControls controls = selectedSession.getTransportControls();
@@ -785,23 +791,33 @@ public final class MainActivity extends Activity {
                 status.setText("Di ahora el texto de tu nota; se guardará en cuanto termine la frase.");
                 break;
             case "highlight_sentence":
-                String readestSentence = readCurrentSentence();
-                if (readestSessionPackages.contains(selectedSession.getPackageName())) {
-                    if (readestSentence != null) {
-                        String bookKey = reader != null ? reader.bookKey() : "";
-                        String cfi = findCFIInBook(bookKey, readestSentence);
-                        if (cfi != null) {
-                            openReadestAtCfi(cfi);
-                        } else {
-                            status.setText("Frase leída pero no se pudo localizar en el libro. Revisa la posición.");
-                        }
-                    } else {
-                        status.setText("Readest no estaba pronunciando una frase. Asegúrate de que la lectura en voz alta esté activa.");
-                    }
+                // Mantener la escucha: Readest puede estar en primer plano y el usuario puede
+                // decir «subraya esta frase» mientras la lectura en voz alta está activa.
+                if (selectedSession == null) {
+                    status.setText("Sin sesión multimedia activa. Conecta un reproductor y actualiza la lista.");
                     reader.highlight();
-                } else {
-                    reader.highlight();
+                    break;
                 }
+                boolean isReadest = readestSessionPackages.contains(selectedSession.getPackageName());
+                String readestSentence = readestSentenceIfReadest(isReadest);
+                if (isReadest) {
+                    if (readestSentence == null || readestSentence.isEmpty()) {
+                        status.setText("Readest no estaba pronunciando una frase. Asegúrate de que la lectura en voz alta esté activa.");
+                        break;
+                    }
+                    String bookKey = reader != null ? reader.bookKey() : "";
+                    String cfi = findCFIInBook(bookKey, readestSentence);
+                    if (cfi != null) {
+                        openReadestAtCfi(cfi);
+                        // La frase llegó de Readest: no exportar una selección anterior de VCFR.
+                        break;
+                    } else {
+                        status.setText("Frase leída pero no se pudo localizar en el libro. Revisa la posición.");
+                        break;
+                    }
+                }
+                // Sesión no es Readest: el comando funciona con el libro de VCFR.
+                reader.highlight();
                 break;
             case "explain_sentence":
                 if (reader.hasBook()) reader.explain();
@@ -848,7 +864,12 @@ public final class MainActivity extends Activity {
     @Override
     protected void onStop() {
         visible = false;
-        if (listening) stopListening();
+        // MANTENER la escucha activa cuando Readest está en primer plano: el usuario puede decir
+        // «subraya esta frase» sin cerrar VCFR. onDestroy() sigue apagando al terminar la app.
+        if (listening) {
+            // No apagar: el usuario puede volver a usar el micrófono sin volver a activarlo.
+            // La escucha se detiene explícitamente con el botón o al destruir la actividad.
+        }
         explanation.cancel();
         super.onStop();
     }
@@ -901,9 +922,9 @@ public final class MainActivity extends Activity {
             status.setText("No hay una posición para abrir en Readest.");
             return;
         }
-        // The book hash is not available from the session; open the last opened book or prompt for the book.
-        // For MVP, open the book root with the CFI as a query parameter that Readest will use to locate the sentence.
-        String deepLink = "readest://book/?" + "cfi=" + cfi;
+        String bookKey = reader != null ? reader.bookKey() : "";
+        // La URI de Readest: readest://book/{hash}?cfi=... (cfi es la ancla interna VCFR)
+        String deepLink = "readest://book/" + (bookKey.isEmpty() ? "" : bookKey) + "/?cfi=" + cfi;
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(deepLink));
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
