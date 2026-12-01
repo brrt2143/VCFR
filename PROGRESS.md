@@ -81,10 +81,22 @@ Gradle compiló `org.vcfr.android` con código 3. APK de depuración en `.cache/
 - Los métodos `extractBookHash` y `readestBookHashes` se eliminaron; el hash no es necesario para el flujo de navegación.
 - `bookFile(String)` en `BookReader.java` se hizo package-private para que MainActivity pueda acceder a la copia del libro.
 
+### Android 0.2.2 · Subrayado contextual desde Readest — corrección de regresiones
+
+Se corrigieron las cuatro regresiones detectadas en 0.2.1 y se añadieron pruebas de bordes:
+
+- `onStop()` ya no apaga la escucha cuando Readest vuelve al primer plano. La escucha continúa activa hasta `onDestroy()`.
+- `openReadestAtCfi()` usa `readest://book/{hash}/?cfi=...` con el hash real del libro, no un enlace genérico.
+- `reader.highlight()` solo se llama cuando la búsqueda de la frase por Readest es satisfactoria; en los casos fallidos se respeta la selección previa de VCFR.
+- `selectedSession` se comprueba por null antes de leer el paquete de la sesión multimedia.
+
+Nuevas pruebas `HighlightSentenceEdgeCaseTest.java` que verifican que una orden sin sesión, sin ubicación confirmada o con frase ambigua termina sin modificar el EPUB ni el Markdown: 4 pruebas nuevas + 3 libres.
+
 ### Bloqueo conocido: creación de anotación en Readest
-Readest v0.12.20 no expone ninguna API de escritura para anotaciones. La superficie externa son (1) el MediaBrowserService/MediaSession exportado, (2) deep links, (3) intents VIEW/SEND de archivos y (4) widgets. No hay intent/provider/URL de escritura. El flujo «subraya esta frase» puede:
+
+Readest v0.12.20 no expone API de escritura. El flujo puede:
 - ✅ Detectar la frase leída por Readest (MediaMetadata.title)
 - ✅ Abrir Readest en la posición CFI del libro
 - ❌ Crear la anotación persistente en el `config.json` de Readest (directorio privado, sin API de escritura para terceros)
 
-Para completar el criterio 3, se requiere un cambio en Readest: un comando nativo o deep link que escriba la anotación en `Readest/Books/{hash}/config.json`. Esto requiere reemplazar la instalación de Readest en el teléfono (cambiar la firma o instalar APK modificado). No se modifica la biblioteca de Readest; el usuario decide si acepta el impacto.
+Parche preparado en rama `feat/vcfr-annotation-api` de `readest-src`, con comando nativo para escribir la anotación en `config.json`. Se requiere una instalación de prueba separada; la del usuario se conserva.

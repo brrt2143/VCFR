@@ -67,8 +67,8 @@
   },
   {
     "id": "subrayado-readest",
-    "criterio": "Detectar frase leída por Readest y abrir libro en posición CFI",
+    "criterio": "Detectar frase leída por Readest y abrir libro en posición CFI; validar con EPUB de prueba de dos frases idénticas",
     "estado": "implementada, validación física pendiente",
-    "evidencia": "APK 0.2.1 compilado y verificado, pruebas unitarias existentes pasaron. Bloqueo: crear anotación persistente en Readest requiere modificación de su código fuente y reemplazo de su instalación."
+    "evidencia": "APK 0.2.2 compilado y verificado (código 4, versiónName 0.2.2), pruebas unitarias pasaron. Bloqueo: crear anotación persistente en Readest requiere modificación de su código fuente; se preparó parche en rama feat/vcfr-annotation-api de readest-src con instalación de prueba separada."
   }
 ]
