@@ -29,11 +29,30 @@ Readest v0.12.20 no expone API de escritura para anotaciones. El flujo `subraya 
 
 Parche preparado en rama `feat/vcfr-annotation-api` de `readest-src` en `.cache/readest-analisis`, con comando nativo para escribir la anotación. Se requiere una instalación de prueba separada; la de usuario se conserva sin migrar.
 
+### Cambios en 0.2.3 · la orden sigue el contrato VCFR → Readest
+
+El parche real ya no es `feat/vcfr-annotation-api`: existe el contrato
+`../readest-grok/CONTRATO-READEST.md` con su implementación en
+`feature/vcfr-highlight-spoken-sentence` (commits `bd4c6cf` y `39b4280`,
+locales, sin push a `readest/readest`). Con esa base, la orden
+«subraya esta frase» ya no busca el texto del título multimedia ni abre un deep
+link: VCFR envía `com.bilingify.readest.action.HIGHLIGHT_SPOKEN_SENTENCE` por la
+sesión multimedia y Readest resuelve la frase narrada (`getSpokenSentence()`),
+la persiste idempotente por CFI y responde con `annotation_id`, `book_hash`,
+`cfi`, `text` y `source`. Detalles y prueba física de aceptación en
+[PARCHE-READEST.md](PARCHE-READEST.md). El cliente del contrato es
+`ReadestHighlightProtocol.java`, probado por `ReadestHighlightProtocolTest` y
+`ReadestHighlightContractTest` (dos frases idénticas con CFI distinto, subrayado
+único al repetir, persistencia al reabrir). La instalación en el Redmi la hace
+el usuario: `adb -s 0273ab860404 install -r .cache/validacion-android/VCFR-0.2.3-debug.apk`.
+Sin la variante «Readest VCFR» compilada del parche, la orden termina en el
+aviso de tiempo agotado: es el resultado esperable frente al Readest oficial.
+
 ### Próximos pasos
 
-1. El usuario decide si reemplaza la instalación de Readest (impacto: firma, biblioteca)
-2. Si se reemplaza: preparar y probar el cambio en una rama local de Readest, compilar, verificar
-3. Si no: el subrayado se deja en la copia de VCFR y Readest solo navega a la posición
-4. Reanudar la prueba física en el Redmi con el APK 0.2.2
+1. Compilar la variante «Readest VCFR» del parche local (instrucciones en PARCHE-READEST.md) e instalarla junto al Readest oficial.
+2. Instalar VCFR 0.2.3 en el Redmi y ejecutar la prueba física de aceptación.
+3. Decidir con Brayan si el parche se publica en un fork verificado; hasta entonces los commits siguen locales.
+4. Con la prueba física en verde, publicar la entrega preparada (texto y MP4 listos en `campana-vcfr/`).
 
 Sigue el [recorrido de subrayado y explicación](demo/lectura-contextual.md). Selecciona una frase, subráyala, verifica la nota Markdown y abre el EPUB anotado exportado en tu lector. La explicación se solicita al confirmar la frase y el destino. El recorrido incluye un servidor local de demostración. Quedan pendientes la prueba en el teléfono con su proveedor de documentos y la explicación con una cuenta real. La [guía Android](android/README.md) conserva las indicaciones para reutilizar el reconocimiento en MarginOCR.

@@ -92,11 +92,44 @@ Se corrigieron las cuatro regresiones detectadas en 0.2.1 y se añadieron prueba
 
 Nuevas pruebas `HighlightSentenceEdgeCaseTest.java` que verifican que una orden sin sesión, sin ubicación confirmada o con frase ambigua termina sin modificar el EPUB ni el Markdown: 4 pruebas nuevas + 3 libres.
 
-### Bloqueo conocido: creación de anotación en Readest
+### Android 0.2.3 · La orden «subraya esta frase» pasa por el contrato con Readest
 
-Readest v0.12.20 no expone API de escritura. El flujo puede:
-- ✅ Detectar la frase leída por Readest (MediaMetadata.title)
-- ✅ Abrir Readest en la posición CFI del libro
-- ❌ Crear la anotación persistente en el `config.json` de Readest (directorio privado, sin API de escritura para terceros)
+El flujo anterior leía `MediaMetadata.title` y buscaba ese texto en la copia
+del libro de VCFR; el contrato VCFR → Readest lo prohíbe porque el título
+multimedia no es una ubicación. La orden ahora sigue el contrato:
 
-Parche preparado en rama `feat/vcfr-annotation-api` de `readest-src`, con comando nativo para escribir la anotación en `config.json`. Se requiere una instalación de prueba separada; la del usuario se conserva.
+- `ReadestHighlightProtocol.java` (sin clases de Android, probado con javac)
+  encapsula el comando `com.bilingify.readest.action.HIGHLIGHT_SPOKEN_SENTENCE`,
+  la puerta de paquetes (`com.bilingify.readest` y la variante `.vcfr`, exactos),
+  el `request_id` nuevo por petición, la interpretación del JSON del contrato y
+  los mensajes de estado que nunca anuncian un guardado no confirmado.
+- `MainActivity` envía el comando por `MediaController.sendCommand` con un
+  `ResultReceiver`, guarda una petición en vuelo con tiempo máximo de 8 s
+  (el mismo margen del contrato) e ignora respuestas tardías. Los errores del
+  contrato (`unauthorized`, `no_book`, `no_location`, `timeout`, …) terminan
+  siempre avisando «Nada se guardó». Para sesiones que no son Readest el comando
+  sigue subrayando en el libro abierto de VCFR, como en 0.2.x.
+- Se retiraron `findCFIInBook()`, `openReadestAtCfi()`, `readCurrentSentence()`
+  y `sha1()`, y `BookReader.bookKey()` quedó sin usar y se eliminó: la ubicación
+  la resuelve Readest con el CFI de `getSpokenSentence()` (mismo camino que
+  Shift+M) y la persiste en su `config.json` con el parche documentado en
+  [PARCHE-READEST.md](PARCHE-READEST.md).
+- Nuevo botón «Subrayar frase narrada en Readest» para probar la orden sin
+  micrófono.
+
+Pruebas: `ReadestHighlightProtocolTest` (12 comprobaciones del cliente) y
+`ReadestHighlightContractTest` (recorrido de contrato contra un Readest de
+prueba fiel: dos frases idénticas con CFI distinto, la segunda subrayada una
+sola vez al repetir la orden y el subrayado persiste tras reabrir el libro,
+sobre un EPUB fixture con la frase repetida). Las ocho suites del guion
+`android/tools/test-command-parser.sh` pasaron, igual que en la línea base.
+APK 0.2.3 (código 6) compilado con Gradle 8.7 y JDK 17 del SDK local, firma
+debug v2 verificada, SHA-256 `04a0819608ea53c7d0a42ec77ecbafb036473854f87850a577e6916ae8ccb774`.
+
+El Redmi sí estaba conectado y autorizado en esta sesión
+(`0273ab860404`, Android 12, con VCFR 0.2.0 y Readest oficial sin parche); la
+instalación en el teléfono la hace el usuario según el contrato. Sin el APK
+variante de Readest la orden real termina en el aviso de tiempo agotado, que es
+el resultado honesto esperable. El parche de Readest se conserva en commits
+locales; no se hizo push a `readest/readest`.
+
