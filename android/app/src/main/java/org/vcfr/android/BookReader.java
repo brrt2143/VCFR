@@ -438,7 +438,4 @@ final class BookReader {
     }
 
     void close() { closed = true; }
-
-    /** Devuelve la clave (SHA-256) del libro cargado actualmente. */
-    String bookKey() { return id; }
 }

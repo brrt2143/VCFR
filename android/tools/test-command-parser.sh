@@ -8,10 +8,12 @@ TEST="$ROOT/app/src/test/java/org/vcfr/android"
 javac -encoding UTF-8 -d "$TEMP_DIR" \
   "$SRC/CommandParser.java" "$SRC/MarkdownNoteWriter.java" \
   "$SRC/EpubBook.java" "$SRC/SentenceRanges.java" "$SRC/HighlightNoteBlock.java" "$SRC/ExplanationRequest.java" \
+  "$SRC/ReadestHighlightProtocol.java" \
   "$TEST/CommandParserTest.java" "$TEST/MarkdownNoteWriterTest.java" \
   "$TEST/EpubBookTest.java" "$TEST/HighlightNoteBlockTest.java" \
-  "$TEST/ExplanationRequestTest.java" "$TEST/ReadingCaptureIntegrationTest.java"
-for suite in CommandParserTest MarkdownNoteWriterTest EpubBookTest HighlightNoteBlockTest ExplanationRequestTest
+  "$TEST/ExplanationRequestTest.java" "$TEST/ReadingCaptureIntegrationTest.java" \
+  "$TEST/ReadestHighlightProtocolTest.java" "$TEST/ReadestHighlightContractTest.java"
+for suite in CommandParserTest MarkdownNoteWriterTest EpubBookTest HighlightNoteBlockTest ExplanationRequestTest ReadestHighlightProtocolTest ReadestHighlightContractTest
 do
     java -cp "$TEMP_DIR" "org.vcfr.android.$suite"
 done

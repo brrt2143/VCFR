@@ -17,6 +17,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
+import android.os.ResultReceiver;
 import android.provider.OpenableColumns;
 import android.provider.Settings;
 import android.speech.RecognitionListener;
@@ -33,7 +34,6 @@ import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 
-import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
@@ -70,7 +70,6 @@ public final class MainActivity extends Activity {
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final List<MediaController> sessions = new ArrayList<>();
     private final List<String> sessionLabels = new ArrayList<>();
-    private final List<String> readestSessionPackages = new ArrayList<>();
     private TextView status;
     private TextView activeMedia;
     private TextView noteLocation;
@@ -87,6 +86,8 @@ public final class MainActivity extends Activity {
     private boolean dictating;
     private boolean saveAfterPick;
     private boolean saveInFlight;
+    private boolean highlightInFlight;
+    private Runnable highlightTimeout;
     private String noteName;
     private String sharedSource = "";
     private BookReader reader;
@@ -159,6 +160,9 @@ public final class MainActivity extends Activity {
         addButton(mediaButtons, "▶", "Reproducir", v -> sendMediaCommand("play"));
         addButton(mediaButtons, "⏸", "Pausar", v -> sendMediaCommand("pause"));
         addButton(mediaButtons, "⏭", "Siguiente", v -> sendMediaCommand("next"));
+        Button readestHighlight = button("Subrayar frase narrada en Readest");
+        readestHighlight.setOnClickListener(v -> requestReadestHighlightFromUi());
+        page.addView(readestHighlight, gap(4));
         Button refresh = button("Actualizar reproductores");
         refresh.setOnClickListener(v -> refreshSessions());
         page.addView(refresh, gap(4));
@@ -547,7 +551,6 @@ public final class MainActivity extends Activity {
         if (!notifications.isNotificationListenerAccessGranted(listener)) {
             sessions.clear();
             sessionLabels.clear();
-            readestSessionPackages.clear();
             sessionLabels.add("Concede acceso a notificaciones para ver reproductores");
             updateSessionAdapter();
             return;
@@ -558,7 +561,6 @@ public final class MainActivity extends Activity {
             MediaController oldSelection = selectedSession;
             sessions.clear();
             sessionLabels.clear();
-            readestSessionPackages.clear();
             if (active != null) {
                 for (MediaController controller : active) {
                     sessions.add(controller);
@@ -566,9 +568,6 @@ public final class MainActivity extends Activity {
                     CharSequence title = metadata == null ? null : metadata.getText(MediaMetadata.METADATA_KEY_TITLE);
                     String app = controller.getPackageName();
                     sessionLabels.add(app + (title == null ? "" : " · " + title));
-                    if (app.startsWith("com.bilingify.readest")) {
-                        readestSessionPackages.add(app);
-                    }
                 }
             }
             if (sessions.isEmpty()) sessionLabels.add("No hay una sesión activa; inicia la lectura primero");
@@ -597,25 +596,62 @@ public final class MainActivity extends Activity {
         activeMedia.setText("Reproductor: " + selectedSession.getPackageName() + (title == null ? "" : " · " + title));
     }
 
-    /** Lee el texto de la frase actual desde la sesión multimedia (Readest lo publica en METADATA_KEY_TITLE). */
-    private String readCurrentSentence() {
-        if (selectedSession == null) return null;
-        try {
-            MediaMetadata metadata = selectedSession.getMetadata();
-            if (metadata == null) return null;
-            CharSequence title = metadata.getText(MediaMetadata.METADATA_KEY_TITLE);
-            if (title == null || title.toString().trim().isEmpty()) return null;
-            return title.toString().trim();
-        } catch (RuntimeException error) {
-            status.setText("No se pudo leer la frase de la sesión multimedia: " + error.getMessage());
-            return null;
+    /** Puerta de la interfaz: solo una sesión de Readest acepta esta orden. */
+    private void requestReadestHighlightFromUi() {
+        if (selectedSession == null) {
+            status.setText("Sin sesión multimedia activa. Conecta los controles y actualiza la lista.");
+            return;
         }
+        if (!ReadestHighlightProtocol.isReadestSession(selectedSession.getPackageName())) {
+            status.setText("El reproductor seleccionado no es Readest. Selecciona su sesión para subrayar la frase narrada.");
+            return;
+        }
+        requestReadestHighlight();
     }
 
-    /** Lee la frase actual de la sesión multimedia solo si es Readest; vacío en otro caso. */
-    private String readestSentenceIfReadest(boolean isReadest) {
-        if (!isReadest) return null;
-        return readCurrentSentence();
+    /**
+     * Orden «subraya esta frase» según el contrato VCFR → Readest: VCFR no busca
+     * el texto ni elige la ubicación. Readest resuelve la frase narrada (o la
+     * selección explícita), la persiste y responde con el CFI guardado.
+     */
+    private void requestReadestHighlight() {
+        if (highlightInFlight) {
+            status.setText("Ya hay una petición de subrayado en curso; espera la respuesta de Readest.");
+            return;
+        }
+        Bundle extras = new Bundle();
+        extras.putString("request_id", ReadestHighlightProtocol.newRequestId());
+        ResultReceiver receiver = new ResultReceiver(handler) {
+            @Override protected void onReceiveResult(int resultCode, Bundle resultData) {
+                onReadestHighlightReply(resultCode, resultData == null ? null : resultData.getString("json"));
+            }
+        };
+        try {
+            selectedSession.sendCommand(ReadestHighlightProtocol.COMMAND, extras, receiver);
+        } catch (RuntimeException error) {
+            status.setText("No se pudo enviar la orden a Readest: " + error.getMessage() + ". Nada se guardó.");
+            return;
+        }
+        highlightInFlight = true;
+        status.setText("Pidiendo a Readest que subraye la frase narrada…");
+        highlightTimeout = () -> {
+            if (!highlightInFlight) return;
+            highlightInFlight = false;
+            highlightTimeout = null;
+            status.setText("Readest no respondió a tiempo (¿versión sin el parche VCFR o narración inactiva?). Nada se guardó.");
+        };
+        handler.postDelayed(highlightTimeout, ReadestHighlightProtocol.TIMEOUT_MS);
+    }
+
+    /** Una petición, una respuesta: las respuestas tardías tras el tiempo máximo se ignoran. */
+    private void onReadestHighlightReply(int resultCode, String json) {
+        if (!highlightInFlight) return;
+        if (highlightTimeout != null) {
+            handler.removeCallbacks(highlightTimeout);
+            highlightTimeout = null;
+        }
+        highlightInFlight = false;
+        status.setText(ReadestHighlightProtocol.describe(ReadestHighlightProtocol.parse(resultCode, json)));
     }
 
     private void sendMediaCommand(String command) {
@@ -793,30 +829,15 @@ public final class MainActivity extends Activity {
             case "highlight_sentence":
                 // Mantener la escucha: Readest puede estar en primer plano y el usuario puede
                 // decir «subraya esta frase» mientras la lectura en voz alta está activa.
-                if (selectedSession == null) {
-                    status.setText("Sin sesión multimedia activa. Conecta un reproductor y actualiza la lista.");
-                    reader.highlight();
+                if (selectedSession != null && ReadestHighlightProtocol.isReadestSession(selectedSession.getPackageName())) {
+                    // Contrato VCFR → Readest: Readest resuelve la frase narrada y la persiste.
+                    requestReadestHighlight();
                     break;
                 }
-                boolean isReadest = readestSessionPackages.contains(selectedSession.getPackageName());
-                String readestSentence = readestSentenceIfReadest(isReadest);
-                if (isReadest) {
-                    if (readestSentence == null || readestSentence.isEmpty()) {
-                        status.setText("Readest no estaba pronunciando una frase. Asegúrate de que la lectura en voz alta esté activa.");
-                        break;
-                    }
-                    String bookKey = reader != null ? reader.bookKey() : "";
-                    String cfi = findCFIInBook(bookKey, readestSentence);
-                    if (cfi != null) {
-                        openReadestAtCfi(cfi);
-                        // La frase llegó de Readest: no exportar una selección anterior de VCFR.
-                        break;
-                    } else {
-                        status.setText("Frase leída pero no se pudo localizar en el libro. Revisa la posición.");
-                        break;
-                    }
+                if (selectedSession == null) {
+                    status.setText("Sin sesión multimedia activa. Conecta un reproductor y actualiza la lista.");
                 }
-                // Sesión no es Readest: el comando funciona con el libro de VCFR.
+                // Sesión de otro reproductor (o ninguna): el comando sigue funcionando con el libro abierto en VCFR.
                 reader.highlight();
                 break;
             case "explain_sentence":
@@ -881,72 +902,5 @@ public final class MainActivity extends Activity {
         explanation.close();
         io.shutdown();
         super.onDestroy();
-    }
-
-    /** Busca el CFI del libro VCFR en el texto de la frase leída por Readest. */
-    private String findCFIInBook(String bookKey, String readestSentence) {
-        if (bookKey == null || bookKey.isEmpty()) {
-            status.setText("Abre un EPUB antes de usar «subraya esta frase».");
-            return null;
-        }
-        if (readestSentence == null || readestSentence.isEmpty()) {
-            status.setText("La frase leída por Readest está vacía.");
-            return null;
-        }
-        try {
-            File book = reader.bookFile(bookKey);
-            if (!book.isFile()) {
-                status.setText("El libro en VCFR no existe aún. Abre un EPUB.");
-                return null;
-            }
-            EpubBook bookDoc = EpubBook.open(book);
-            List<String> chapters = bookDoc.chapterTitles();
-            for (int n = 0; n < chapters.size(); n++) {
-                String chapterText = bookDoc.chapterText(n);
-                if (chapterText.contains(readestSentence)) {
-                    // Conservar un ancla inequívoco: regresar la frase y el capítulo.
-                    return "vcfr:" + bookKey + ":" + n + ":" + sha1(readestSentence);
-                }
-            }
-            status.setText("La frase leída por Readest no fue encontrada en el libro de VCFR. Verifica la lectura.");
-            return null;
-        } catch (Exception error) {
-            status.setText("No se pudo localizar la frase en el libro: " + error.getMessage());
-            return null;
-        }
-    }
-
-    /** Abre Readest en la posición CFI indicada usando un deep link. */
-    private void openReadestAtCfi(String cfi) {
-        if (cfi == null || cfi.isEmpty()) {
-            status.setText("No hay una posición para abrir en Readest.");
-            return;
-        }
-        String bookKey = reader != null ? reader.bookKey() : "";
-        // La URI de Readest: readest://book/{hash}?cfi=... (cfi es la ancla interna VCFR)
-        String deepLink = "readest://book/" + (bookKey.isEmpty() ? "" : bookKey) + "/?cfi=" + cfi;
-        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(deepLink));
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        try {
-            startActivity(intent);
-            status.setText("Leyendo la frase marcada en Readest en su propia app.");
-        } catch (Exception error) {
-            status.setText("No se pudo abrir Readest en la ubicación: " + error.getMessage());
-        }
-    }
-
-    /** SHA-1 simple para generar un ancla inequívoco. */
-    private String sha1(String input) {
-        try {
-            java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-1");
-            byte[] hash = digest.digest(input.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            StringBuilder hex = new StringBuilder();
-            for (byte b : hash) {
-                hex.append(String.format("%02x", b));
-            }
-            return hex.toString();
-        } catch (java.security.NoSuchAlgorithmException e) {
-            return java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 16);
-        }
     }
 }

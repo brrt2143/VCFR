@@ -25,6 +25,8 @@ Si compartes una frase desde otra app con el mismo EPUB abierto en VCFR, la app 
 
 Readest comparte texto mediante Android. Ese texto por sí solo carece de la posición exacta y del permiso de escritura sobre el libro. Si quieres ver los subrayados de VCFR en Readest, abre allí el **EPUB anotado exportado**. Los enlaces a anotaciones de Readest identifican un libro y una nota que ya existe en su biblioteca. [Enlaces de Readest](https://github.com/readest/readest/blob/main/apps/readest-app/src/utils/deeplink.ts) · [Recepción de texto compartido en Android](https://developer.android.com/training/sharing/receive)
 
+Con una sesión de Readest activa (oficial o la variante «Readest VCFR»), «Subraya esta frase» o el botón **Subrayar frase narrada en Readest** envían el comando del contrato VCFR → Readest: Readest localiza la frase que está narrando por su CFI, la guarda en su biblioteca y responde. VCFR solo confirma lo que Readest ya guardó y nunca busca el texto por su cuenta. Sin el parche VCFR en Readest (ver [PARCHE-READEST.md](../PARCHE-READEST.md)), la orden termina en el aviso de tiempo agotado y nada se escribe.
+
 Las órdenes de notas al pie y «Explica el último párrafo» corresponden al lector de escritorio, que conoce el avance de su narración. [Recorrido de prueba con un EPUB original](../demo/lectura-contextual.md#probar-el-subrayado-y-la-explicación-en-android)
 
 ### Comprobar la voz en un teléfono
