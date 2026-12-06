@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application android:label="VCFR Prueba" tools:replace="android:label">
+        <service android:name=".MediaAccessService" tools:node="remove" />
+    </application>
+</manifest>
